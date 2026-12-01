@@ -1,7 +1,7 @@
 import { useId, useMemo, useRef, useState } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { api, gql } from '../api';
-import { EXPENSE_FORM } from '../api/queries';
+import { EXPENSE_FORM, PAYMENT_FOR_FORM } from '../api/queries';
 import { useApi } from '../hooks/useApi';
 import { useTitle } from '../hooks/useTitle';
 import { useToast } from '../context/ToastContext';
@@ -11,6 +11,7 @@ import { dayLabel, todayISO } from '../lib/dates';
 import { tick } from '../lib/feedback';
 import { formatAmountInput, formatINR, MAX_EXPENSE_PAISE, paiseToInput, parseToPaise } from '../lib/money';
 import { peopleOf } from '../lib/people';
+import { TO_GROUP } from '../lib/spendCategories';
 import { computeSplits } from '../lib/split';
 import { Icon } from '../components/Icon';
 import { Avatar } from '../components/ui/Avatar';
@@ -25,10 +26,19 @@ import { Skeleton } from '../components/ui/Skeleton';
 export default function ExpenseFormPage() {
   const { groupId, expenseId } = useParams();
   const editing = Boolean(expenseId);
+  // Opened from one of your payments ("Split with a group"): the amount, name and date are filled in.
+  const [params] = useSearchParams();
+  const paymentId = editing ? 0 : Number(params.get('payment')) || 0;
   // Reads with GraphQL (group members, plus the expense when editing); saving uses REST.
   const form = useApi(
-    () => gql(EXPENSE_FORM, { groupId: Number(groupId), expenseId: Number(expenseId || 0), editing }),
-    [groupId, expenseId],
+    async () => {
+      const [core, extra] = await Promise.all([
+        gql(EXPENSE_FORM, { groupId: Number(groupId), expenseId: Number(expenseId || 0), editing }),
+        paymentId ? gql(PAYMENT_FOR_FORM, { id: paymentId }) : null,
+      ]);
+      return { ...core, transaction: extra?.transaction ?? null };
+    },
+    [groupId, expenseId, paymentId],
   );
   useTitle(editing ? 'Edit expense' : 'Add expense');
 
@@ -37,22 +47,23 @@ export default function ExpenseFormPage() {
   if (existing && existing.group_id !== Number(groupId))
     return <Navigate to={`/groups/${existing.group_id}/expenses/${existing.id}/edit`} replace />;
   if (!form.data) return <FormSkeleton editing={editing} />;
-  return <ExpenseForm key={expenseId || 'new'} group={form.data.group} existing={existing} />;
+  const payment = form.data.transaction?.linked_expense ? null : form.data.transaction;
+  return <ExpenseForm key={expenseId || `new${paymentId}`} group={form.data.group} existing={existing} payment={payment} />;
 }
 
-function initialState(existing, members, meId) {
+function initialState(existing, members, meId, payment) {
   const allIds = members.map((m) => m.id);
   if (!existing) {
     return {
-      amountText: '',
-      description: '',
-      category: 'other',
+      amountText: payment ? formatAmountInput(paiseToInput(payment.amount_paise)) : '',
+      description: payment ? payment.merchant : '',
+      category: (payment && TO_GROUP[payment.category]) || 'other',
       paidBy: meId,
       splitType: 'equal',
       included: new Set(allIds),
       exact: {},
       shares: Object.fromEntries(allIds.map((id) => [id, 1])),
-      date: todayISO(),
+      date: payment ? payment.date : todayISO(),
       note: '',
     };
   }
@@ -76,19 +87,19 @@ function initialState(existing, members, meId) {
 
 const SPLIT_WORD = { equal: 'equally', exact: 'by amounts', shares: 'by shares' };
 
-function ExpenseForm({ group, existing }) {
+function ExpenseForm({ group, existing, payment }) {
   const navigate = useNavigate();
   const toast = useToast();
   const editing = Boolean(existing);
   const members = group.members;
   const meId = group.my_member_id; // ids in this form are MEMBER ids
   const people = useMemo(() => peopleOf(group), [group]);
-  const [init] = useState(() => initialState(existing, members, meId));
+  const [init] = useState(() => initialState(existing, members, meId, payment));
 
   const [amountText, setAmountText] = useState(init.amountText);
   const [description, setDescription] = useState(init.description);
   const [category, setCategory] = useState(init.category);
-  const [categoryPicked, setCategoryPicked] = useState(editing);
+  const [categoryPicked, setCategoryPicked] = useState(editing || Boolean(payment && TO_GROUP[payment.category]));
   const [paidBy, setPaidBy] = useState(init.paidBy);
   const [splitType, setSplitType] = useState(init.splitType);
   const [included, setIncluded] = useState(init.included);
@@ -163,6 +174,8 @@ function ExpenseForm({ group, existing }) {
       split_type: splitType,
       splits: splitRows,
     };
+    // Tie the bank payment to this expense, so it is not counted twice in your spending.
+    if (payment && paidBy === meId) body.transaction_id = payment.id;
     try {
       if (editing) {
         await api.updateExpense(existing.id, body);
@@ -195,7 +208,7 @@ function ExpenseForm({ group, existing }) {
         alwaysShowTitle
         title={editing ? 'Edit expense' : 'Add expense'}
         left={
-          <IconButton label="Close without saving" onClick={() => navigate(editing ? `/groups/${group.id}/expenses/${existing.id}` : `/groups/${group.id}`)}>
+          <IconButton label="Close without saving" onClick={() => navigate(editing ? `/groups/${group.id}/expenses/${existing.id}` : payment ? `/spending/${payment.id}` : `/groups/${group.id}`)}>
             <Icon name="x" size={22} />
           </IconButton>
         }
@@ -203,6 +216,11 @@ function ExpenseForm({ group, existing }) {
       <Content>
         <form id="expense-form" onSubmit={save} noValidate>
           <p className="pt-2 text-[16px] text-ink-2">{group.name}</p>
+          {payment && (
+            <p className="mt-3 border-y border-line py-3 text-[15px] leading-snug text-ink-2">
+              From your payment to <b className="font-semibold text-ink">{payment.merchant}</b>. Once split, your spending counts only your share.
+            </p>
+          )}
 
           {/* Amount: the biggest thing on the screen, written in ballpoint blue on a line. The number keypad opens straight away. */}
           <div className="mt-5">
@@ -222,7 +240,7 @@ function ExpenseForm({ group, existing }) {
                 id="amount"
                 inputMode="decimal"
                 autoComplete="off"
-                autoFocus={!editing}
+                autoFocus={!editing && !payment}
                 placeholder="0"
                 value={amountText}
                 onChange={(e) => setAmountText(formatAmountInput(e.target.value))}
