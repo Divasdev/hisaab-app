@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../context/AuthContext';
 import { useTitle } from '../hooks/useTitle';
-import { AuthFrame } from '../components/AuthFrame';
+import { AuthHeading, AuthSplit, AuthSwitch } from '../components/AuthSplit';
 import { Button, IconButton } from '../components/ui/Button';
 import { FormError, TextField } from '../components/ui/Field';
 import { Icon } from '../components/Icon';
@@ -17,10 +17,20 @@ export default function LoginPage() {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState('');
+  // Set when "Log in" is pressed with a field left empty. Each message goes once its field has text.
+  const [tried, setTried] = useState(false);
+  const emailRef = useRef(null);
+  const passwordRef = useRef(null);
 
   async function submit(e, demo = false) {
     e?.preventDefault();
     setError('');
+    if (!demo && (!email || !password)) {
+      setTried(true);
+      (email ? passwordRef : emailRef).current.focus();
+      return;
+    }
+    setTried(false);
     setBusy(demo ? 'demo' : 'form');
     try {
       await login(demo ? 'divas@hisaab.demo' : email, demo ? 'demo1234' : password);
@@ -32,17 +42,29 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthFrame example>
-      <h1 className="mt-10 pt-0.5 text-[22px] leading-7 font-bold">Welcome back</h1>
-      <form onSubmit={submit} className="mt-5" noValidate>
+    <AuthSplit>
+      <AuthHeading title="Welcome back">Log in to see your groups and balances.</AuthHeading>
+      <form onSubmit={submit} className="mt-6 [&_input]:h-11" noValidate>
         <div className="space-y-4">
-          <TextField label="Email" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           <TextField
+            ref={emailRef}
+            label="Email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            error={tried && !email ? 'Enter your email.' : ''}
+            required
+          />
+          <TextField
+            ref={passwordRef}
             label="Password"
             type={show ? 'text' : 'password'}
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            error={tried && !password ? 'Enter your password.' : ''}
             required
             trailing={
               <IconButton label={show ? 'Hide password' : 'Show password'} onClick={() => setShow((v) => !v)}>
@@ -51,9 +73,9 @@ export default function LoginPage() {
             }
           />
         </div>
-        <div className="mt-6 space-y-4">
+        <div className="mt-5 space-y-4">
           <FormError>{error}</FormError>
-          <Button type="submit" size="lg" full loading={busy === 'form'} disabled={!email || !password || !!busy}>
+          <Button type="submit" full loading={busy === 'form'} disabled={!!busy}>
             Log in
           </Button>
         </div>
@@ -63,19 +85,15 @@ export default function LoginPage() {
         or
         <span className="h-px flex-1 bg-line" />
       </div>
-      <Button variant="secondary" size="lg" full loading={busy === 'demo'} disabled={!!busy} onClick={() => submit(null, true)}>
+      <Button variant="subtle" full loading={busy === 'demo'} disabled={!!busy} onClick={() => submit(null, true)} aria-describedby="demo-note">
         Try the demo account
       </Button>
-      <p className="mt-8 text-[15px] text-ink-2">
-        New to Hisaab?{' '}
-        <Link
-          to="/signup"
-          state={location.state}
-          className="-mx-1 inline-flex min-h-11 items-center rounded-md px-1 pt-0.5 font-semibold text-accent-text underline decoration-[1.5px] underline-offset-4 hover:bg-accent-soft"
-        >
-          Create an account
-        </Link>
+      <p id="demo-note" className="mt-2 text-center text-[14px] leading-5 text-ink-2">
+        No sign-up needed. Opens with sample groups.
       </p>
-    </AuthFrame>
+      <AuthSwitch question="New to Hisaab?" to="/signup" state={location.state}>
+        Create an account
+      </AuthSwitch>
+    </AuthSplit>
   );
 }

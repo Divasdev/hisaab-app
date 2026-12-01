@@ -13,6 +13,8 @@ const variants = {
   tinted: 'border-[1.5px] border-accent-text bg-surface text-accent-text hover:bg-accent-soft active:bg-accent-soft',
   danger: 'border-[1.5px] border-owe bg-surface text-owe hover:bg-owe-soft active:bg-owe-soft',
   ghost: 'text-ink-2 hover:bg-sunken hover:text-ink active:bg-sunken',
+  // A second way in that should not compete with the filled button next to it.
+  subtle: 'border border-line bg-surface-2 text-ink hover:bg-sunken active:bg-sunken',
   quiet: 'text-accent-text underline decoration-[1.5px] underline-offset-4 hover:bg-accent-soft active:bg-accent-soft',
 };
 
