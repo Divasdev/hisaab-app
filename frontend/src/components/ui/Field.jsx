@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { cn } from '../../lib/cn';
 
 export const inputClass =
-  'h-12 w-full rounded-[10px] border-[1.5px] border-line-strong bg-surface px-3.5 pt-0.5 text-[16px] text-ink outline-none placeholder:text-ink-3 focus:border-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text aria-[invalid=true]:border-owe';
+  'h-12 w-full rounded-[10px] border-[1.5px] border-line-strong bg-surface px-3.5 pt-0.5 text-[16px] text-ink outline-none placeholder:text-ink-3 focus:border-accent-text focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text aria-[invalid=true]:border-owe';
 
 /** Label + input + hint or error. Errors are shown inline, under the field, as you type or on submit. */
 export function TextField({ label, hint, error, className, inputClassName, trailing, as: Tag = 'input', ...input }) {
