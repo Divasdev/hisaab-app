@@ -75,6 +75,8 @@ const PAID = [
  * A made-up trip, worked through the way Hisaab does it: what was paid, each person's share,
  * who gets back and who owes, and a payment struck through once it is made.
  * 12,000 + 2,400 + 3,200 = 17,600, split between 4 = 4,400 each.
+ * Aman paid 12,000, so was owed 7,600. Karan has since paid Aman 4,400, which leaves 3,200:
+ * your 1,200 plus Riya's 2,000.
  */
 function ExampleHisaab() {
   return (
@@ -106,7 +108,7 @@ function ExampleHisaab() {
 
       {/* Red and green mean money direction only, and always come with the words. */}
       <ul className="px-4 py-2.5 text-[16px] leading-6 sm:px-5">
-        <Outcome dot="bg-owed" amount="₹7,600" amountClass="text-owed">
+        <Outcome dot="bg-owed" amount="₹3,200" amountClass="text-owed">
           <span>
             Aman <span className="font-semibold text-owed">gets back</span>
           </span>
