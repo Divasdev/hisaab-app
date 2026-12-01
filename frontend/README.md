@@ -18,6 +18,7 @@ On the login screen, press **Try the demo account** (divas@hisaab.demo / demo123
 
 Useful links while the dev server runs:
 
+- `/spending`: your own spending. Import → **Try with sample messages** shows the whole pipeline
 - `/join/join-demo`: a working invite link to a group you are not in yet
 - `/join/expired-demo`: an expired invite link
 - `/design`: every colour, text style and component on one page
@@ -27,10 +28,10 @@ Useful links while the dev server runs:
 
 | Folder | What it holds |
 | --- | --- |
-| `src/pages/` | One file per screen. `pages/group/` holds the group screen and its tabs. |
+| `src/pages/` | One file per screen. `pages/group/` holds the group screen and its tabs, `pages/spending/` the spending half. |
 | `src/components/` | Shared pieces. `components/ui/` holds buttons, cards, sheets, fields and bars. |
 | `src/api/` | Every call the screens make. `graphql.js` + `queries.js` + `schema.graphql` for reads, the other files for REST writes. Today they use the mock database; later they call FastAPI. |
-| `src/mock/` | The sample data (`seed.js`), the localStorage database (`db.js`), and mock GraphQL resolvers (`resolvers.js`). |
+| `src/mock/` | The sample data (`seed.js`), the localStorage database (`db.js`), and mock GraphQL resolvers (`resolvers.js`). `ingest/` is the mock import pipeline: parse, normalise, duplicates, category. |
 | `src/lib/` | Plain helpers: money, splitting, balances, dates, UPI links, springs. |
 | `src/hooks/` | `useApi` (load data, reload after any change), scroll and title hooks. |
 | `src/context/` | Logged-in user, light/dark theme, and toasts with Undo. |
@@ -43,4 +44,5 @@ Only `src/api/` changes.
   Replace the body with a `fetch` call to that endpoint and keep calling `notifyChange()` after writes.
 - GraphQL: in `src/api/graphql.js`, swap `mockTransport` for the `fetch` version written in the comment there
   (`POST /api/graphql` with `{ query, variables }`). The backend must match `src/api/schema.graphql`.
-- Then delete `src/mock/` and uninstall the `graphql` package.
+- Then delete `src/mock/` and uninstall the `graphql` package. The "Try with sample messages" button in `ImportPage.jsx` uses
+  `mock/ingest/samples.js`, so move that file first if you want to keep the button.
