@@ -86,6 +86,7 @@ export default function GroupPage() {
 function Summary({ g }) {
   const b = g.my_balance_paise;
   const anyoneOwes = g.members.some((m) => m.balance_paise !== 0);
+  const inviteNudgeShown = g.members.length === 1 || g.members.some((m) => !m.joined);
   const lead = b > 0 ? 'You get back in this group' : b < 0 ? 'You owe in this group' : 'Your balance in this group';
   return (
     <section aria-label="Your balance in this group" className="mt-7">
@@ -110,9 +111,11 @@ function Summary({ g }) {
             Settle up
           </Button>
         )}
-        <Button variant="quiet" size="sm" to={`/groups/${g.id}/members`} className={cn(!anyoneOwes && '-ml-3.5 lg:ml-0')}>
-          Members and invite
-        </Button>
+        {!inviteNudgeShown && (
+          <Button variant="quiet" size="sm" to={`/groups/${g.id}/members`} className={cn(!anyoneOwes && '-ml-3.5 lg:ml-0')}>
+            Members and invite
+          </Button>
+        )}
       </div>
     </section>
   );
