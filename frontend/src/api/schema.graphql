@@ -27,6 +27,15 @@ enum SplitType { equal exact shares }
 enum PaymentMethod { upi cash }
 enum Category { food groceries rent bills travel stay household fun other }
 enum InviteStatus { valid expired member }
+enum Direction { debit credit }
+enum TxSource { sms gmail manual }
+enum LineSource { sms gmail manual group }
+enum TxMethod { upi card netbanking wallet cash other }
+enum TxStatus { ok review }
+"Why a payment waits for an answer: a likely duplicate, already in a group, already a settlement, or the message was unclear."
+enum ReviewReason { duplicate expense settlement check }
+"Who picked the category: the person, the shop list, a word in the name, or nothing matched."
+enum CategoryBy { you shop word none }
 
 type Query {
   "Every group I am in, newest activity first."
@@ -49,7 +58,155 @@ type Query {
 
   "What the join page shows for an invite link. Works for non-members. NOT_FOUND if unknown or reset."
   invite(token: String!): InvitePreview
+
+  # ── Spending: private to me. Nothing here is ever visible to another user. ──
+
+  "My spending in one month, as YYYY-MM (Indian time)."
+  spending(month: String!): SpendingMonth!
+
+  "Lines of my spending, newest first. At most 300."
+  spend_lines(month: String, q: String, category: String, source: LineSource): [SpendLine!]!
+
+  "One of my payments. NOT_FOUND if it is not mine or was deleted."
+  transaction(id: Int!): Transaction
+
+  "Payments waiting for an answer, newest first."
+  review_queue: [Transaction!]!
+
+  "The categories I added myself. The built-in ones are fixed in the app."
+  spend_categories: [SpendCategory!]!
+
+  "Payments that come every month."
+  subscriptions: [Subscription!]!
+
+  "Gmail connection, import history and what Hisaab has learned."
+  spend_sources: SpendSources!
 }
+
+"""
+One payment of mine, from a bank message, a receipt email, or typed in.
+A payment seen twice is one Transaction: the second record is joined into the first and listed in seen_in.
+"""
+type Transaction {
+  id: Int!
+  direction: Direction!
+  amount_paise: Int!
+  "YYYY-MM-DD in Indian time."
+  date: String!
+  happened_at: String!
+  "False when the message had no time of day."
+  has_time: Boolean!
+  merchant: String!
+  category: String!
+  category_by: CategoryBy!
+  payment_method: TxMethod!
+  "Last digits of the account or card, if the message had them."
+  account_tail: String
+  "The bank's reference (UTR)."
+  reference_id: String
+  "The shop's order number."
+  order_id: String
+  note: String!
+  source: TxSource!
+  status: TxStatus!
+  review_reason: ReviewReason
+  "0 to 100, how likely the suggested match is."
+  match_score: Int
+  "The suggested match. Only one of these three is set."
+  match_transaction: Transaction
+  match_expense: Expense
+  match_settlement: Settlement
+  "False when I switched it off."
+  counted: Boolean!
+  "Whether it is in my totals right now (counted, not waiting, not covered by a group)."
+  in_totals: Boolean!
+  linked_expense: Expense
+  linked_settlement: Settlement
+  "Other records joined into this one."
+  seen_in: [Transaction!]!
+  "How many other payments I have to this shop."
+  same_shop_count: Int!
+  created_at: String!
+}
+
+"One line of my spending: a payment, or my share of a group expense."
+type SpendLine {
+  key: String!
+  kind: LineKind!
+  date: String!
+  happened_at: String!
+  title: String!
+  category: String!
+  amount_paise: Int!
+  direction: Direction!
+  source: LineSource!
+  status: TxStatus!
+  counted: Boolean!
+  "Why a line is not counted: review, group, settlement or off."
+  why_not: String
+  transaction_id: Int
+  expense_id: Int
+  group_id: Int
+  group_name: String
+}
+enum LineKind { payment group_share }
+
+type SpendingMonth {
+  month: String!
+  "My payments plus my share of group expenses."
+  spent_paise: Int!
+  income_paise: Int!
+  "The part of spent_paise that is group shares."
+  group_share_paise: Int!
+  "All of last month."
+  previous_paise: Int!
+  "Last month up to the same day, for a fair comparison."
+  previous_to_date_paise: Int!
+  days: [DayTotal!]!
+  by_category: [SpendTotal!]!
+  by_merchant: [SpendTotal!]!
+  "This month and the five before it."
+  months: [MonthTotal!]!
+  recent: [SpendLine!]!
+  line_count: Int!
+}
+type DayTotal { date: String!  spent_paise: Int! }
+type SpendTotal { key: String!  total_paise: Int!  count: Int! }
+type MonthTotal { month: String!  spent_paise: Int!  income_paise: Int! }
+type SpendCategory { id: String!  label: String! }
+type Subscription { merchant: String!  category: String!  amount_paise: Int!  last_on: String!  next_on: String!  times: Int! }
+
+type SpendSources {
+  gmail: GmailConnection
+  imports: [Import!]!
+  rules: [MerchantRule!]!
+  imported_count: Int!
+  last_import_at: String
+}
+type GmailConnection {
+  email: String!
+  "connected, or needs_reconnect when Google no longer accepts the token."
+  status: String!
+  connected_at: String!
+  last_sync_at: String
+  last_error: String
+}
+"One import or sync. Only counts are kept, never the messages."
+type Import {
+  id: Int!
+  source: TxSource!
+  created_at: String!
+  status: String!
+  added: Int!
+  joined: Int!
+  already: Int!
+  review: Int!
+  unread: Int!
+  ignored: JSON!
+  undone: Boolean!
+}
+"Something Hisaab remembers: payments to this shop get this category."
+type MerchantRule { id: Int!  merchant: String!  category: String! }
 
 "An account."
 type User {
