@@ -11,6 +11,7 @@ import * as groups from './groups';
 import * as invites from './invites';
 import * as expenses from './expenses';
 import * as settlements from './settlements';
+import * as spending from './spending';
 import { db } from '../mock/db';
 import { notifyChange } from './events';
 import { logRest } from './devlog';
@@ -42,6 +43,25 @@ export const REST_ROUTES = {
   restoreExpense: 'POST /api/expenses/{id}/restore',
   createSettlement: 'POST /api/groups/{id}/settlements',
   deleteSettlement: 'DELETE /api/settlements/{id}',
+  importSms: 'POST /api/imports/sms',
+  undoImport: 'DELETE /api/imports/{id}',
+  deleteImported: 'DELETE /api/transactions/imported',
+  createTransaction: 'POST /api/transactions',
+  updateTransaction: 'PUT /api/transactions/{id}',
+  setCounted: 'PATCH /api/transactions/{id}',
+  setCategory: 'PATCH /api/transactions/{id}/category',
+  deleteTransaction: 'DELETE /api/transactions/{id}',
+  restoreTransaction: 'POST /api/transactions/{id}/restore',
+  resolveReview: 'POST /api/transactions/{id}/resolve',
+  reopenReview: 'POST /api/transactions/{id}/reopen',
+  joinTransactions: 'POST /api/transactions/{id}/join',
+  unlinkTransaction: 'DELETE /api/transactions/{id}/link',
+  createCategory: 'POST /api/spend-categories',
+  deleteCategory: 'DELETE /api/spend-categories/{id}',
+  deleteRule: 'DELETE /api/merchant-rules/{id}',
+  startGmail: 'POST /api/integrations/gmail/start',
+  syncGmail: 'POST /api/integrations/gmail/sync',
+  disconnectGmail: 'DELETE /api/integrations/gmail',
 };
 
 function withLog(name, fn) {
@@ -62,10 +82,10 @@ function withLog(name, fn) {
   };
 }
 
-const all = { ...auth, ...groups, ...invites, ...expenses, ...settlements };
+const all = { ...auth, ...groups, ...invites, ...expenses, ...settlements, ...spending };
 
 export const api = {
-  ...Object.fromEntries(Object.entries(all).map(([name, fn]) => [name, withLog(name, fn)])),
+  ...Object.fromEntries(Object.entries(all).filter(([, fn]) => typeof fn === 'function').map(([name, fn]) => [name, withLog(name, fn)])),
   /** Demo only: put the sample data back. */
   resetDemo() {
     db.reset();

@@ -1,5 +1,6 @@
 import { request, fail, me, nextId, logActivity, requireMember } from './client';
 import { membersOf } from './ledger';
+import { linkToExpense } from './spending';
 import { computeSplits } from '../lib/split';
 import { CATEGORIES } from '../lib/categories';
 import { formatINR, MAX_EXPENSE_PAISE } from '../lib/money';
@@ -14,6 +15,7 @@ import { todayISO } from '../lib/dates';
           or [{ "member_id": 1, "amount_paise": 60000 }] // exact
           or [{ "member_id": 1, "shares": 2 }]           // shares
  paid_by and member_id are MEMBER ids (people in this group, joined or added by name).
+ Create also takes an optional "transaction_id": the bank payment this expense came from. It must be mine, and I must be the payer.
  }
 */
 function validate(s, groupId, body) {
@@ -71,6 +73,7 @@ export function createExpense(groupId, body) {
     const clean = validate(s, group.id, body);
     const now = new Date().toISOString();
     const e = { id: nextId(s, 'expense'), group_id: group.id, ...clean, created_by: user.id, created_at: now, updated_at: now, deleted_at: null };
+    if (body.transaction_id) linkToExpense(s, user.id, body.transaction_id, e);
     s.expenses.push(e);
     logActivity(s, group.id, user.id, 'expense_added', { expense_id: e.id, description: e.description, amount_paise: e.amount_paise });
     return e;
