@@ -1,7 +1,6 @@
 const dayFmt = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 const dayYearFmt = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const shortFmt = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' });
-const longFmt = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
 /** Local date as "YYYY-MM-DD" (expense dates have no time or timezone). */
 export function toISODate(d = new Date()) {
@@ -26,8 +25,6 @@ export function dayLabel(iso) {
   const d = parseDate(iso);
   return d.getFullYear() === new Date().getFullYear() ? dayFmt.format(d) : dayYearFmt.format(d);
 }
-
-export const longDate = (iso) => longFmt.format(parseDate(iso));
 
 /** For timestamps: "just now", "5 min ago", "3 h ago", "Yesterday", "2 Nov". */
 export function timeAgo(isoDateTime) {

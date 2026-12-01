@@ -1,9 +1,20 @@
 # Personal docs: contract, guides, learning path, build board. They stay on this computer.
 docs/
 
+# Notes for AI tools and design records. They stay on this computer.
+CLAUDE.md
+PRODUCT.md
+DESIGN.md
+.claude/
+.impeccable/
+
 # Secrets
 .env
 .env.*
+!.env.example
+
+# Uploaded bills (build board ticket 32)
+uploads/
 
 # Python
 __pycache__/

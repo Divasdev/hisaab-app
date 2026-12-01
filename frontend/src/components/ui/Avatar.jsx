@@ -9,11 +9,6 @@ export const initials = (name = '') =>
     .join('')
     .toUpperCase();
 
-/** Kept for older callers. People are told apart by their initials and names, not by colour. */
-export function toneFor() {
-  return '';
-}
-
 const sizes = {
   xs: 'size-6 rounded-[5px] text-[10px]',
   sm: 'size-8 rounded-md text-[12px]',
