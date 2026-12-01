@@ -96,10 +96,16 @@ function Summary({ g }) {
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {/* On laptops the main action sits here instead of in a bar stretched across the bottom. */}
-        <Button size="sm" to={`/groups/${g.id}/add`} icon={<Icon name="plus" size={15} />} className="max-lg:hidden">
+        {/* When you owe, settling up is the next step, so it becomes the filled button. */}
+        {anyoneOwes && b < 0 && (
+          <Button size="sm" to={`/groups/${g.id}/settle`}>
+            Settle up
+          </Button>
+        )}
+        <Button variant={b < 0 ? 'secondary' : 'primary'} size="sm" to={`/groups/${g.id}/add`} icon={<Icon name="plus" size={15} />} className="max-lg:hidden">
           Add expense
         </Button>
-        {anyoneOwes && (
+        {anyoneOwes && b >= 0 && (
           <Button variant="secondary" size="sm" to={`/groups/${g.id}/settle`}>
             Settle up
           </Button>

@@ -13,6 +13,7 @@
     "@fontsource/martel": "^5.3.0",
     "@vercel/analytics": "^2.0.1",
     "graphql": "^16.15.0",
+    "qrcode-generator": "^1.5.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^7.18.5"

@@ -3,23 +3,41 @@ import { categoryById } from '../../lib/categories';
 import { dayLabel, toISODate } from '../../lib/dates';
 import { formatINR } from '../../lib/money';
 import { cn } from '../../lib/cn';
+import { Icon } from '../../components/Icon';
+import { Button } from '../../components/ui/Button';
 import { List, Row } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { inputClass } from '../../components/ui/Field';
 import { ListSkeleton } from '../../components/ui/Skeleton';
 import { PaymentSheet } from './PaymentSheet';
 
 /** Expenses and payments together, newest first, grouped by day. */
 export function ExpensesTab({ groupId, expenses, payments, people, meId }) {
   const [openPayment, setOpenPayment] = useState(null);
+  const [query, setQuery] = useState('');
 
   if (!expenses || !payments) return <ListSkeleton rows={5} className="mt-6" />;
 
-  const items = [
+  const all = [
     ...expenses.map((e) => ({ type: 'expense', day: e.date, at: e.created_at, e })),
     ...payments.map((p) => ({ type: 'payment', day: toISODate(new Date(p.created_at)), at: p.created_at, p })),
   ].sort((a, b) => b.day.localeCompare(a.day) || b.at.localeCompare(a.at));
 
-  if (!items.length) {
+  // Search looks at what a person remembers: what it was for, the category, who paid, or the amount.
+  const q = query.trim().toLowerCase();
+  const items = !q
+    ? all
+    : all.filter((item) => {
+        const text =
+          item.type === 'expense'
+            ? `${item.e.description} ${categoryById(item.e.category).label} ${people.name(item.e.paid_by)} ${item.e.amount_paise / 100}`
+            : `payment paid ${people.name(item.p.from_member_id)} ${people.name(item.p.to_member_id)} ${item.p.amount_paise / 100}`;
+        return text.toLowerCase().includes(q);
+      });
+  // A short list is quicker to read than to search, so the box appears once the list is long.
+  const searchable = all.length >= 6;
+
+  if (!all.length) {
     return (
       <EmptyState title="No expenses yet" className="mt-6">
         Add the first one, like the Wi-Fi bill or tonight&apos;s dinner. Everyone in the group will see it.
@@ -36,6 +54,44 @@ export function ExpensesTab({ groupId, expenses, payments, people, meId }) {
 
   return (
     <>
+      {searchable && (
+        <div className="relative mt-5">
+          <Icon name="search" size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-2" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search expenses"
+            aria-label="Search expenses in this group"
+            enterKeyHint="search"
+            className={cn(inputClass, 'pl-11 [&::-webkit-search-cancel-button]:hidden', query && 'pr-12')}
+          />
+          {query && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => setQuery('')}
+              className="absolute top-1/2 right-0.5 grid size-11 -translate-y-1/2 place-items-center rounded-lg text-ink-2 hover:text-ink"
+            >
+              <Icon name="x" size={16} />
+            </button>
+          )}
+        </div>
+      )}
+      {q && !items.length && (
+        <div className="pt-8 pb-2">
+          <p className="text-[17px] leading-6 font-semibold">Nothing matches “{query.trim()}”</p>
+          <p className="mt-1 text-[15px] text-ink-2">Try the name of the thing, a person, or a category like Food.</p>
+          <Button variant="secondary" size="sm" className="mt-4" onClick={() => setQuery('')}>
+            Clear search
+          </Button>
+        </div>
+      )}
+      {q && items.length > 0 && (
+        <p className="pt-4 text-[14px] text-ink-2" role="status">
+          {items.length} {items.length === 1 ? 'match' : 'matches'}
+        </p>
+      )}
       {days.map(({ day, items: dayItems }) => (
         <section key={day} aria-label={dayLabel(day)}>
           <h3 className="px-1 pt-6 pb-2 text-[14px] leading-5 font-semibold text-ink-2">{dayLabel(day)}</h3>

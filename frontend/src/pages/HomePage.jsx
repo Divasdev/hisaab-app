@@ -67,17 +67,39 @@ export default function HomePage() {
         <PendingInvites invites={home.data?.my_invites} />
 
         {none ? (
-          <EmptyState
-            title="No groups yet"
-            className="mt-8"
-            action={
-              <Button size="lg" to="/groups/new" icon={<Icon name="plus" size={18} />}>
-                Create a group
-              </Button>
-            }
-          >
-            Make one for your hostel room, your flat or your next trip. Then share the invite link with your friends.
-          </EmptyState>
+          <>
+            <EmptyState
+              title="No groups yet"
+              className="mt-8"
+              action={
+                <Button size="lg" to="/groups/new" icon={<Icon name="plus" size={18} />}>
+                  Create a group
+                </Button>
+              }
+            >
+              Make one for your hostel room, your flat or your next trip.
+            </EmptyState>
+            {/* The order matters here, so the steps are numbered. */}
+            <section aria-labelledby="how-h" className="pt-8">
+              <h2 id="how-h" className="text-[15px] font-semibold text-ink-2">
+                How it works
+              </h2>
+              <ol className="mt-2 space-y-3 text-[16px] leading-6">
+                {[
+                  'Make a group and add your friends by name. They can join later.',
+                  'Add an expense each time someone pays for something.',
+                  'Settle up. Hisaab opens your UPI app with the exact amount filled in.',
+                ].map((step, i) => (
+                  <li key={step} className="flex gap-3">
+                    <span aria-hidden="true" className="w-4 shrink-0 font-display text-[17px] text-accent-text">
+                      {i + 1}
+                    </span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </>
         ) : (
           <>
             <section className="lg:hidden" aria-labelledby="groups-h">

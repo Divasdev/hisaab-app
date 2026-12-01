@@ -12,6 +12,7 @@ import { amountWidth, formatAmountInput, formatINR, paiseToInput, parseToPaise }
 import { peopleOf } from '../lib/people';
 import { canOpenUpi, upiLink } from '../lib/upi';
 import { Icon } from '../components/Icon';
+import { UpiQr } from '../components/ui/UpiQr';
 import { Avatar } from '../components/ui/Avatar';
 import { Button } from '../components/ui/Button';
 import { List, Row, SectionHeader } from '../components/ui/Card';
@@ -128,8 +129,13 @@ function PlanRow({ p, people, side, onClick }) {
     <Row
       onClick={onClick}
       title={<PayLine p={p} people={people} />}
-      trailing={<span className={cn('tabular shrink-0 text-[19px] leading-[26px] font-bold', tone)}>{formatINR(p.amount_paise, { exact: true })}</span>}
-      chevron={Boolean(onClick)}
+      trailing={
+        <>
+          <span className={cn('tabular shrink-0 text-[19px] leading-[26px] font-bold', tone)}>{formatINR(p.amount_paise, { exact: true })}</span>
+          {side === 'pay' && <span className="ml-1 flex h-9 shrink-0 items-center rounded-lg bg-accent px-3.5 pt-0.5 text-[15px] font-semibold text-accent-ink">Pay</span>}
+        </>
+      }
+      chevron={Boolean(onClick) && side !== 'pay'}
     />
   );
 }
@@ -316,7 +322,7 @@ function SettleSheet({ payment, group, people, me, onClose, onPaid, onUndo }) {
             )}
             {iPay && to.upi_id && !mobile && (
               <>
-                <UpiBox upiId={to.upi_id} />
+                <UpiBox upiId={to.upi_id} amountPaise={tooMuch ? 0 : amount} link={upiLink({ upiId: to.upi_id, name: to.name, amountPaise: amount, note: `Hisaab ${group.name}` })} />
                 <Button size="lg" full loading={busy} disabled={!amount} onClick={() => markPaid('upi')}>
                   I&apos;ve paid, mark as paid
                 </Button>
@@ -360,22 +366,23 @@ function PersonBadge({ user, label, me }) {
   );
 }
 
-function UpiBox({ upiId }) {
+/** On a laptop there is no UPI app to open, so show a QR code to scan with the phone, and the ID to copy. */
+function UpiBox({ upiId, link, amountPaise }) {
   const toast = useToast();
   return (
-    <div className="mb-2 border-y border-line py-3">
-      <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-[14px] text-ink-2">UPI ID</p>
-          <p className="truncate text-[17px] font-semibold">{upiId}</p>
+    <div className="mb-2 flex flex-wrap items-center gap-x-5 gap-y-4 border-y border-line py-4">
+      {amountPaise > 0 && <UpiQr link={link} size={148} />}
+      <div className="min-w-[180px] flex-1">
+        <p className="text-[16px] leading-snug font-semibold">{amountPaise > 0 ? 'Scan with any UPI app on your phone' : 'Type an amount to get a QR code'}</p>
+        <p className="mt-1 text-[14px] leading-snug text-ink-2">GPay, PhonePe and Paytm all work. The name and {amountPaise > 0 ? formatINR(amountPaise) : 'the amount'} are already filled in.</p>
+        <p className="mt-3 text-[14px] text-ink-2">Or pay to this UPI ID</p>
+        <div className="mt-0.5 flex items-center gap-2">
+          <p className="min-w-0 flex-1 truncate text-[16px] font-semibold">{upiId}</p>
+          <Button variant="secondary" size="sm" icon={<Icon name="copy" size={16} />} onClick={async () => (await copyText(upiId)) && toast('UPI ID copied', { icon: 'copy' })}>
+            Copy
+          </Button>
         </div>
-        <Button variant="secondary" size="sm" icon={<Icon name="copy" size={16} />} onClick={async () => (await copyText(upiId)) && toast('UPI ID copied', { icon: 'copy' })}>
-          Copy
-        </Button>
       </div>
-      <p className="mt-3 text-[14px] leading-snug text-ink-2">
-        UPI apps open only on phones. Pay from your phone with this ID, or open Hisaab on your phone for one-tap pay.
-      </p>
     </div>
   );
 }

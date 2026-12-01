@@ -33,7 +33,7 @@ export default function SignupPage() {
   }
 
   return (
-    <AuthFrame>
+    <AuthFrame example>
       <h1 className="mt-10 pt-0.5 text-[22px] leading-7 font-bold">Create your account</h1>
       <form onSubmit={submit} className="mt-5" noValidate>
         <div className="space-y-4">
