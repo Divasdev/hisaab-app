@@ -264,7 +264,7 @@ function ExpenseForm({ group, existing }) {
                       setCategoryPicked(true);
                     }}
                     className={cn(
-                      'h-10 rounded-lg border-[1.5px] px-3 pt-0.5 text-[15px] font-semibold',
+                      'h-11 rounded-lg border-[1.5px] px-3 pt-0.5 text-[15px] font-semibold',
                       on ? 'border-accent bg-accent text-accent-ink' : 'border-line-strong bg-surface text-ink hover:bg-surface-2 active:bg-sunken',
                     )}
                   >

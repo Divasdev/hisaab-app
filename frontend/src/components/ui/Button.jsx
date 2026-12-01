@@ -19,7 +19,7 @@ const variants = {
 const sizes = {
   lg: 'h-14 rounded-xl px-5 text-[18px]',
   md: 'h-12 rounded-[10px] px-4 text-[16px]',
-  sm: 'h-10 rounded-lg px-3.5 text-[15px]',
+  sm: 'h-11 rounded-lg px-3.5 text-[15px]',
 };
 
 export function Spinner({ className }) {
