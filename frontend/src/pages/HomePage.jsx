@@ -1,19 +1,22 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api, gql } from '../api';
-import { HOME_SCREEN } from '../api/queries';
+import { HOME_SCREEN, HOME_SPENDING } from '../api/queries';
 import { useApi } from '../hooks/useApi';
 import { useTitle } from '../hooks/useTitle';
 import { useAuth } from '../context/AuthContext';
+import { monthLabel, thisMonth } from '../lib/dates';
+import { SPENDING } from '../lib/features';
 import { formatINR } from '../lib/money';
 import { useToast } from '../context/ToastContext';
 import { Icon } from '../components/Icon';
 import { ActivityItem } from '../components/ActivityItem';
 import { GroupRow } from '../components/GroupRow';
+import { MainTabs } from '../components/MainTabs';
 import { Avatar } from '../components/ui/Avatar';
 import { Wordmark } from '../components/ui/Brand';
 import { Button } from '../components/ui/Button';
-import { Card, List, SectionHeader } from '../components/ui/Card';
+import { Card, List, Row, SectionHeader } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
 import { BigTotal } from '../components/ui/Money';
 import { BottomBar, Content, LargeTitle, Page, TopBar } from '../components/ui/Page';
@@ -53,7 +56,8 @@ export default function HomePage() {
         }
       />
       <Content>
-        <p className="pt-2 text-[16px] text-ink-2">Hi, {user?.name.split(' ')[0]}</p>
+        <MainTabs />
+        <p className="pt-2 text-[16px] text-ink-2 max-lg:pt-5">Hi, {user?.name.split(' ')[0]}</p>
         <div className="flex items-end justify-between gap-4">
           <LargeTitle>Your hisaab</LargeTitle>
           {!none && (
@@ -65,6 +69,7 @@ export default function HomePage() {
 
         {!none && <Overall data={home.data?.my_balance} />}
         <PendingInvites invites={home.data?.my_invites} />
+        {SPENDING && home.data && <SpendingLine />}
 
         {none ? (
           <>
@@ -154,6 +159,28 @@ export default function HomePage() {
         </List>
       </Sheet>
     </Page>
+  );
+}
+
+/** One quiet line that leads to your own spending. Groups stay the main thing on this screen. */
+function SpendingLine() {
+  const { data } = useApi(() => gql(HOME_SPENDING, { month: thisMonth() }), []);
+  if (!data) return null;
+  const spent = data.spending.spent_paise;
+  const review = data.review_queue.length;
+  return (
+    <List className="mt-8">
+      <Row
+        to="/spending"
+        chevron
+        title={
+          <>
+            You spent <span className="tabular">{formatINR(spent)}</span> in {monthLabel(thisMonth())}
+          </>
+        }
+        subtitle={review ? `${review} ${review === 1 ? 'payment needs' : 'payments need'} a look` : 'Your payments and your share of group expenses'}
+      />
+    </List>
   );
 }
 

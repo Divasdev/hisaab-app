@@ -1,6 +1,8 @@
-import { Navigate, Route, Routes } from 'react-router';
+import { lazy, Suspense } from 'react';
+import { Navigate, Outlet, Route, Routes } from 'react-router';
 import { GuestOnly, RequireAuth } from './context/AuthContext';
 import { AppShell } from './components/AppShell';
+import { SPENDING } from './lib/features';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import WelcomePage from './pages/WelcomePage';
@@ -15,6 +17,21 @@ import JoinPage from './pages/JoinPage';
 import AccountPage from './pages/AccountPage';
 import DesignPage from './pages/DesignPage';
 import NotFoundPage from './pages/NotFoundPage';
+
+// The spending half of the app is downloaded the first time someone opens it.
+const SpendingPage = lazy(() => import('./pages/spending/SpendingPage'));
+const LinesPage = lazy(() => import('./pages/spending/LinesPage'));
+const TransactionPage = lazy(() => import('./pages/spending/TransactionPage'));
+const TransactionFormPage = lazy(() => import('./pages/spending/TransactionFormPage'));
+const ReviewPage = lazy(() => import('./pages/spending/ReviewPage'));
+const ImportPage = lazy(() => import('./pages/spending/ImportPage'));
+const SourcesPage = lazy(() => import('./pages/spending/SourcesPage'));
+
+const SpendingOutlet = () => (
+  <Suspense fallback={<div className="min-h-dvh" aria-busy="true" />}>
+    <Outlet />
+  </Suspense>
+);
 
 // Frontend URLs never start with /api, so they can't clash with the backend later.
 export default function App() {
@@ -38,6 +55,16 @@ export default function App() {
           <Route path="/groups/:groupId/expenses/:expenseId/edit" element={<ExpenseFormPage />} />
           <Route path="/groups/:groupId/settle" element={<SettleUpPage />} />
           <Route path="/groups/:groupId/members" element={<MembersPage />} />
+          <Route element={SPENDING ? <SpendingOutlet /> : <Navigate to="/" replace />}>
+            <Route path="/spending" element={<SpendingPage />} />
+            <Route path="/spending/all" element={<LinesPage />} />
+            <Route path="/spending/review" element={<ReviewPage />} />
+            <Route path="/spending/import" element={<ImportPage />} />
+            <Route path="/spending/sources" element={<SourcesPage />} />
+            <Route path="/spending/new" element={<TransactionFormPage />} />
+            <Route path="/spending/:paymentId" element={<TransactionPage />} />
+            <Route path="/spending/:paymentId/edit" element={<TransactionFormPage />} />
+          </Route>
           <Route path="/account" element={<AccountPage />} />
         </Route>
       </Route>

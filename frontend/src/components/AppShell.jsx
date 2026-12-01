@@ -6,6 +6,7 @@ import { useApi } from '../hooks/useApi';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useAuth } from '../context/AuthContext';
 import { cn } from '../lib/cn';
+import { SPENDING } from '../lib/features';
 import { Icon } from './Icon';
 import { Avatar } from './ui/Avatar';
 import { Button } from './ui/Button';
@@ -55,6 +56,11 @@ function Sidebar() {
         <NavLink to="/" end className={navItem}>
           <span className="pt-0.5">Overview</span>
         </NavLink>
+        {SPENDING && (
+          <NavLink to="/spending" className={navItem}>
+            <span className="pt-0.5">My spending</span>
+          </NavLink>
+        )}
         <div className="flex items-center justify-between px-3 pt-7 pb-2">
           <span className="pt-0.5 text-[14px] font-semibold text-ink-2">Groups</span>
           <Button variant="secondary" size="sm" to="/groups/new" icon={<Icon name="plus" size={14} />} className="-mr-1 h-9 px-3 text-[14px]">

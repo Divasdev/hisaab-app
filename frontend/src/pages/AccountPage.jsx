@@ -5,11 +5,12 @@ import { useTitle } from '../hooks/useTitle';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
+import { SPENDING } from '../lib/features';
 import { UPI_ID_PATTERN } from '../lib/upi';
 import { Icon } from '../components/Icon';
 import { Avatar } from '../components/ui/Avatar';
 import { Button } from '../components/ui/Button';
-import { SectionHeader } from '../components/ui/Card';
+import { List, Row, SectionHeader } from '../components/ui/Card';
 import { FormError, TextField } from '../components/ui/Field';
 import { Content, LargeTitle, Page, TopBar } from '../components/ui/Page';
 import { Segmented } from '../components/ui/Segmented';
@@ -94,6 +95,15 @@ export default function AccountPage() {
           )}
         </form>
 
+        {SPENDING && (
+          <>
+            <SectionHeader title="My spending" />
+            <List>
+              <Row to="/spending/sources" chevron title="Messages, Gmail and your data" subtitle="Connect, disconnect, or delete what was imported" />
+            </List>
+          </>
+        )}
+
         <SectionHeader title="Appearance" />
         <Segmented
           label="Theme"
@@ -143,7 +153,7 @@ export default function AccountPage() {
           navigate('/', { replace: true });
         }}
       >
-        All groups, expenses and payments go back to the sample data. Anything you added is removed.
+        All groups, expenses, payments and spending go back to the sample data. Anything you added is removed.
       </ConfirmSheet>
     </Page>
   );
