@@ -4,6 +4,7 @@
 //
 // A resolver gets (parent, args, context). context = { state, user, stats, cache }.
 import { fail, findMember, requireMember } from '../api/client';
+import { counts, dateOf, linkedExpense, linkedSettlement, mySubscriptions, myTransactions, spendingMonth, spendLines } from '../api/spendLedger';
 import { groupLedger, groupNet, lastActivityAt, liveExpenses, memberById, memberName, membersOf, settlementsOf } from '../api/ledger';
 
 /**
@@ -27,6 +28,9 @@ function netOf(ctx, groupId) {
   if (!ctx.cache.has(key)) ctx.cache.set(key, groupNet(ctx.state, groupId));
   return ctx.cache.get(key);
 }
+
+/** A payment can point at a group row. After leaving the group, that row is no longer mine to read. */
+const ifMember = (ctx, row) => (row && findMember(ctx.state, row.group_id, ctx.user.id) ? row : null);
 
 const newestFirst = (a, b) => b.created_at.localeCompare(a.created_at);
 const myMember = (ctx, groupId) => findMember(ctx.state, groupId, ctx.user.id);
@@ -122,6 +126,48 @@ export const resolvers = {
           .map((m) => ({ id: m.id, name: m.name })),
       };
     },
+
+    // Spending. Every resolver starts from the logged-in user, so there is no id to get wrong.
+    spending: (_, { month }, { state, user }) => {
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) fail(422, 'Month must look like 2026-12.');
+      return spendingMonth(state, user.id, month);
+    },
+    spend_lines: (_, { month, q, category, source }, { state, user }) => {
+      const words = q?.trim().toLowerCase();
+      return spendLines(state, user.id)
+        .filter((l) => (!month || l.date.startsWith(month)) && (!category || l.category === category) && (!source || l.source === source))
+        .filter((l) => !words || `${l.title} ${l.group_name || ''} ${l.amount_paise / 100}`.toLowerCase().includes(words))
+        .slice(0, 300);
+    },
+    transaction: (_, { id }, { state, user }) => myTransactions(state, user.id, { joined: true }).find((t) => t.id === id) || fail(404, 'This payment does not exist.'),
+    review_queue: (_, __, { state, user }) =>
+      myTransactions(state, user.id)
+        .filter((t) => t.status === 'review')
+        .sort((a, b) => b.happened_at.localeCompare(a.happened_at)),
+    spend_categories: (_, __, { state, user }) => state.spend_categories.filter((c) => c.user_id === user.id),
+    subscriptions: (_, __, { state, user }) => mySubscriptions(state, user.id),
+    spend_sources: (_, __, { state, user }) => {
+      const imports = state.imports.filter((i) => i.user_id === user.id).sort(newestFirst);
+      return {
+        gmail: state.gmail_connections.find((g) => g.user_id === user.id) || null,
+        imports,
+        rules: state.merchant_rules.filter((r) => r.user_id === user.id),
+        imported_count: myTransactions(state, user.id, { joined: true }).filter((t) => t.source !== 'manual').length,
+        last_import_at: imports[0]?.created_at || null,
+      };
+    },
+  },
+
+  Transaction: {
+    date: (t) => dateOf(t),
+    in_totals: (t, _, { state }) => counts(state, t),
+    linked_expense: (t, _, ctx) => ifMember(ctx, linkedExpense(ctx.state, t)),
+    linked_settlement: (t, _, ctx) => ifMember(ctx, linkedSettlement(ctx.state, t)),
+    match_transaction: (t, _, { state, user }) => (t.review_reason === 'duplicate' && myTransactions(state, user.id, { joined: true }).find((x) => x.id === t.match_id)) || null,
+    match_expense: (t, _, ctx) => ifMember(ctx, t.review_reason === 'expense' && ctx.state.expenses.find((e) => e.id === t.match_id && !e.deleted_at)),
+    match_settlement: (t, _, ctx) => ifMember(ctx, t.review_reason === 'settlement' && ctx.state.settlements.find((p) => p.id === t.match_id)),
+    seen_in: (t, _, { state, user }) => myTransactions(state, user.id, { joined: true }).filter((x) => x.merged_into_id === t.id),
+    same_shop_count: (t, _, { state, user }) => myTransactions(state, user.id).filter((x) => x.merchant_key === t.merchant_key && x.id !== t.id).length,
   },
 
   Group: {
