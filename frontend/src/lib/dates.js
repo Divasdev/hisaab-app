@@ -45,3 +45,33 @@ export function timeLeft(isoDateTime) {
   const m = Math.floor((ms % 3600000) / 60000);
   return h > 0 ? `${h} h ${m} m` : `${m} m`;
 }
+
+const monthFmt = new Intl.DateTimeFormat('en-IN', { month: 'long' });
+const monthShortFmt = new Intl.DateTimeFormat('en-IN', { month: 'short' });
+const timeFmt = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit' });
+
+/** Months are "YYYY-MM". */
+export const thisMonth = () => todayISO().slice(0, 7);
+
+/** shiftMonth('2026-12', -1) -> '2026-11' */
+export function shiftMonth(month, by) {
+  const [y, m] = month.split('-').map(Number);
+  return toISODate(new Date(y, m - 1 + by, 1)).slice(0, 7);
+}
+export function daysInMonth(month) {
+  const [y, m] = month.split('-').map(Number);
+  return new Date(y, m, 0).getDate();
+}
+
+/** "December", or "December 2025" for other years. */
+export function monthLabel(month) {
+  const d = parseDate(`${month}-01`);
+  return d.getFullYear() === new Date().getFullYear() ? monthFmt.format(d) : `${monthFmt.format(d)} ${d.getFullYear()}`;
+}
+export const monthShort = (month) => monthShortFmt.format(parseDate(`${month}-01`));
+
+/** "2 Dec" */
+export const shortDay = (iso) => shortFmt.format(parseDate(iso));
+
+/** "8:14 pm" for a timestamp. */
+export const clock = (isoDateTime) => timeFmt.format(new Date(isoDateTime));
