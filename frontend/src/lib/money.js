@@ -1,4 +1,4 @@
-// All money in Hisaab is stored as whole paise (integers). ₹1 = 100 paise.
+// All money in Hisaab Karo is stored as whole paise (integers). ₹1 = 100 paise.
 // Floats are never used for money, because 0.1 + 0.2 !== 0.3.
 
 const whole = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });

@@ -285,7 +285,7 @@ function FirstTime() {
           </div>
         }
       >
-        Paste the messages your bank already sends you. Hisaab finds the payments, skips the OTPs and offers, and adds it all up.
+        Paste the messages your bank already sends you. Hisaab Karo finds the payments, skips the OTPs and offers, and adds it all up.
       </EmptyState>
       <section aria-labelledby="how-h" className="pt-8">
         <h2 id="how-h" className="text-[15px] font-semibold text-ink-2">

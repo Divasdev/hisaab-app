@@ -1,6 +1,6 @@
-# Hisaab GraphQL schema: the READ side of the API.
+# Hisaab Karo GraphQL schema: the READ side of the API.
 #
-# The rule in Hisaab:  screens READ with GraphQL (POST /api/graphql),
+# The rule in Hisaab Karo:  screens READ with GraphQL (POST /api/graphql),
 #                      buttons WRITE with REST (POST/PATCH/DELETE /api/...),
 #                      log in / sign up / who-am-I stay REST.
 #
@@ -79,7 +79,7 @@ type Query {
   "Payments that come every month."
   subscriptions: [Subscription!]!
 
-  "Gmail connection, import history and what Hisaab has learned."
+  "Gmail connection, import history and what Hisaab Karo has learned."
   spend_sources: SpendSources!
 }
 
@@ -205,7 +205,7 @@ type Import {
   ignored: JSON!
   undone: Boolean!
 }
-"Something Hisaab remembers: payments to this shop get this category."
+"Something Hisaab Karo remembers: payments to this shop get this category."
 type MerchantRule { id: Int!  merchant: String!  category: String! }
 
 "An account."

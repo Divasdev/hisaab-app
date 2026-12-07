@@ -1,5 +1,5 @@
 // How one expense is divided between the members of a group. Returns [{ member_id, amount_paise, shares }].
-// A member is a person inside one group. They may or may not have joined Hisaab yet.
+// A member is a person inside one group. They may or may not have joined Hisaab Karo yet.
 //
 // Leftover-paisa rule: when an amount can't be divided evenly (₹100 between 3 = 33.333…),
 // everyone gets the rounded-down amount and the leftover paise are handed out one each,

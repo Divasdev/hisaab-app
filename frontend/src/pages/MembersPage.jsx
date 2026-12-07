@@ -63,8 +63,8 @@ export default function MembersPage() {
       const { token } = await api.getInvite(g.id);
       const url = `${window.location.origin}/join/${token}?as=${m.id}`;
       const first = m.name.split(' ')[0];
-      const text = `Hi ${first}, I added you to "${g.name}" on Hisaab so we can split our expenses. Open this link and tap your name to join: ${url}`;
-      if (!(await shareOrFalse({ title: `Join ${g.name} on Hisaab`, text })) && (await copyText(text)))
+      const text = `Hi ${first}, I added you to "${g.name}" on Hisaab Karo so we can split our expenses. Open this link and tap your name to join: ${url}`;
+      if (!(await shareOrFalse({ title: `Join ${g.name} on Hisaab Karo`, text })) && (await copyText(text)))
         toast(`Invite for ${first} copied. Paste it in WhatsApp or SMS.`, { icon: 'copy' });
     } catch (err) {
       toast(err.detail || err.message, { icon: 'info' });
@@ -340,7 +340,7 @@ function PersonSheet({ editFor, groupId, onClose, onAdded }) {
       open={Boolean(editFor)}
       onClose={onClose}
       title={adding ? 'Add a person' : 'Edit name or email'}
-      description={adding ? "They don't need Hisaab yet. You can split with them right away." : undefined}
+      description={adding ? "They don't need Hisaab Karo yet. You can split with them right away." : undefined}
       footer={
         <Button size="lg" full loading={busy} disabled={!name.trim()} onClick={save}>
           {adding ? `Add ${name.trim().split(' ')[0] || 'person'}` : 'Save'}
@@ -357,7 +357,7 @@ function PersonSheet({ editFor, groupId, onClose, onAdded }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="aman@gmail.com"
-          hint="If they already use Hisaab with this email, the invite shows up in their app."
+          hint="If they already use Hisaab Karo with this email, the invite shows up in their app."
         />
         <FormError>{error}</FormError>
         <button type="submit" className="hidden" />

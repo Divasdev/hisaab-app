@@ -20,7 +20,7 @@ import { Content, ErrorPage, LargeTitle, Page, TopBar } from '../../components/u
 import { Sheet } from '../../components/ui/Sheet';
 import { ListSkeleton, Skeleton } from '../../components/ui/Skeleton';
 
-const WHY = { you: 'You picked this.', shop: 'Picked from the shop.', word: 'Picked from a word in the name.', none: 'Hisaab was not sure. Pick one.' };
+const WHY = { you: 'You picked this.', shop: 'Picked from the shop.', word: 'Picked from a word in the name.', none: 'Hisaab Karo was not sure. Pick one.' };
 const when = (t) => `${dayLabel(t.date)}${t.has_time ? `, ${clock(t.happened_at)}` : ''}`;
 
 export default function TransactionPage() {

@@ -93,7 +93,7 @@ export default function HomePage() {
                 {[
                   'Make a group and add your friends by name. They can join later.',
                   'Add an expense each time someone pays for something.',
-                  'Settle up. Hisaab opens your UPI app with the exact amount filled in.',
+                  'Settle up. Hisaab Karo opens your UPI app with the exact amount filled in.',
                 ].map((step, i) => (
                   <li key={step} className="flex gap-3">
                     <span aria-hidden="true" className="w-4 shrink-0 font-display text-[17px] text-accent-text">

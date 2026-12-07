@@ -91,7 +91,7 @@ export default function LoginPage() {
       <p id="demo-note" className="mt-2 text-center text-[14px] leading-5 text-ink-2">
         No sign-up needed. Opens with sample groups.
       </p>
-      <AuthSwitch question="New to Hisaab?" to="/signup" state={location.state}>
+      <AuthSwitch question="New to Hisaab Karo?" to="/signup" state={location.state}>
         Create an account
       </AuthSwitch>
     </AuthSplit>

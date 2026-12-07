@@ -1,4 +1,4 @@
-# Hisaab frontend
+# Hisaab Karo frontend
 
 React + Vite + react-router + Tailwind CSS, in JavaScript. It runs on mock data for now.
 

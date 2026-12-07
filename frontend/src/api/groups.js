@@ -105,7 +105,7 @@ export function updateMember(groupId, memberId, changes) {
     if ('role' in changes) {
       if (membership.role !== 'admin') fail(403, 'Only group admins can do this.');
       if (!['admin', 'member'].includes(changes.role)) fail(422, 'Unknown role.');
-      if (!target.user_id) fail(409, 'Only people who have joined Hisaab can be admins.');
+      if (!target.user_id) fail(409, 'Only people who have joined Hisaab Karo can be admins.');
       const admins = membersOf(s, group.id).filter((m) => m.role === 'admin');
       if (changes.role === 'member' && target.role === 'admin' && admins.length === 1) fail(409, 'A group needs at least one admin.');
       target.role = changes.role;

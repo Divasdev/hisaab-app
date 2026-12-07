@@ -22,7 +22,7 @@ export function InviteCard({ groupId, groupName, isAdmin, headline }) {
   const left = invite.data && timeLeft(invite.data.expires_at);
 
   async function share() {
-    const shared = await shareOrFalse({ title: `Join ${groupName} on Hisaab`, text: `Join "${groupName}" on Hisaab so we can split expenses.`, url });
+    const shared = await shareOrFalse({ title: `Join ${groupName} on Hisaab Karo`, text: `Join "${groupName}" on Hisaab Karo so we can split expenses.`, url });
     if (!shared) copy();
   }
   async function copy() {

@@ -10,7 +10,7 @@ export function BrandMark({ size = 'md', className }) {
   );
 }
 
-/** "Hisaab" in Martel, the way a name is written at the top of a page. */
+/** "Hisaab Karo" in Martel, the way a name is written at the top of a page. */
 export function Wordmark({ className }) {
-  return <span className={cn('font-display text-[22px] leading-none text-ink', className)}>Hisaab</span>;
+  return <span className={cn('font-display text-[22px] leading-none text-ink', className)}>Hisaab Karo</span>;
 }

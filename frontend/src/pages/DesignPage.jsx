@@ -68,7 +68,7 @@ export default function DesignPage() {
       <Content>
         <LargeTitle>Design system</LargeTitle>
         <p className="mt-1.5 text-[16px] leading-relaxed text-ink-2">
-          Last Page: the hisaab kept the way friends keep it on the last page of a notebook. Every part Hisaab is built from, in light and dark.
+          Last Page: the hisaab kept the way friends keep it on the last page of a notebook. Every part Hisaab Karo is built from, in light and dark.
         </p>
         <Segmented
           className="mt-5"
@@ -265,7 +265,7 @@ export default function DesignPage() {
             </Button>
           }
         >
-          Add what you paid for, and Hisaab works out who owes whom.
+          Add what you paid for, and Hisaab Karo works out who owes whom.
         </EmptyState>
         <Card className="mt-6">
           <p className="text-[15px] leading-relaxed">Card: a ruled box for a rare standalone note, like an invite. Never a container for lists.</p>

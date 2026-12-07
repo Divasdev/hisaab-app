@@ -164,7 +164,7 @@ function WhyThese({ pairwise, plan, people }) {
       </summary>
       <div className="px-1 pt-1 pb-5 text-[15px] leading-relaxed text-ink-2">
         <p className="max-w-[60ch]">
-          Hisaab adds up everything in the group and combines debts, so fewer payments are needed. You might pay someone you never borrowed from
+          Hisaab Karo adds up everything in the group and combines debts, so fewer payments are needed. You might pay someone you never borrowed from
           directly. The total you pay stays the same.
         </p>
         {pairwise.length > plan.length && (
@@ -259,11 +259,11 @@ function SettleSheet({ payment, group, people, me, onClose, onPaid, onUndo }) {
 
   function openUpi() {
     setStage('waiting');
-    window.location.href = upiLink({ upiId: to.upi_id, name: to.name, amountPaise: amount, note: `Hisaab ${group.name}` });
+    window.location.href = upiLink({ upiId: to.upi_id, name: to.name, amountPaise: amount, note: `Hisaab Karo ${group.name}` });
   }
 
   async function remind() {
-    const text = `Hi ${from.name.split(' ')[0]}, you owe me ${formatINR(p.amount_paise)} for ${group.name} on Hisaab.${me.upi_id ? ` My UPI ID is ${me.upi_id}.` : ''}`;
+    const text = `Hi ${from.name.split(' ')[0]}, you owe me ${formatINR(p.amount_paise)} for ${group.name} on Hisaab Karo.${me.upi_id ? ` My UPI ID is ${me.upi_id}.` : ''}`;
     if (!(await shareOrFalse({ text })) && (await copyText(text))) toast('Reminder copied. Paste it in your chat.', { icon: 'copy' });
   }
 
@@ -274,7 +274,7 @@ function SettleSheet({ payment, group, people, me, onClose, onPaid, onUndo }) {
       {stage === 'confirm' ? (
         <div className="pb-1">
           <p className="text-[16px] leading-relaxed text-ink-2">
-            Hisaab can&apos;t see inside your UPI app, so tell us. If it went through, we&apos;ll mark {formatINR(amount)} to {to.name.split(' ')[0]} as paid.
+            Hisaab Karo can&apos;t see inside your UPI app, so tell us. If it went through, we&apos;ll mark {formatINR(amount)} to {to.name.split(' ')[0]} as paid.
           </p>
           <div className="mt-6 grid gap-2">
             <Button size="lg" full loading={busy} onClick={() => markPaid('upi')} icon={<Icon name="check" size={20} strokeWidth={2.4} />}>
@@ -322,7 +322,7 @@ function SettleSheet({ payment, group, people, me, onClose, onPaid, onUndo }) {
             )}
             {iPay && to.upi_id && !mobile && (
               <>
-                <UpiBox upiId={to.upi_id} amountPaise={tooMuch ? 0 : amount} link={upiLink({ upiId: to.upi_id, name: to.name, amountPaise: amount, note: `Hisaab ${group.name}` })} />
+                <UpiBox upiId={to.upi_id} amountPaise={tooMuch ? 0 : amount} link={upiLink({ upiId: to.upi_id, name: to.name, amountPaise: amount, note: `Hisaab Karo ${group.name}` })} />
                 <Button size="lg" full loading={busy} disabled={!amount} onClick={() => markPaid('upi')}>
                   I&apos;ve paid, mark as paid
                 </Button>
@@ -331,7 +331,7 @@ function SettleSheet({ payment, group, people, me, onClose, onPaid, onUndo }) {
             {iPay && !to.upi_id && (
               <p className="mb-2 border-y border-line py-3 text-[15px] leading-snug text-ink-2">
                 {to.joined === false
-                  ? `${to.name.split(' ')[0]} hasn't joined Hisaab yet, so there is no UPI ID. Pay another way, then mark it here.`
+                  ? `${to.name.split(' ')[0]} hasn't joined Hisaab Karo yet, so there is no UPI ID. Pay another way, then mark it here.`
                   : `${to.name.split(' ')[0]} hasn't added a UPI ID yet. Pay another way, then mark it here.`}
               </p>
             )}

@@ -1,4 +1,4 @@
-// Hisaab's own small icon set, drawn on a 20px grid: 2px strokes, square ends, sharp corners.
+// Hisaab Karo's own small icon set, drawn on a 20px grid: 2px strokes, square ends, sharp corners.
 // Icons are used only where a word cannot go (back, close, copy, show password...).
 // Categories, group kinds and activity types use words instead of pictures.
 const P = {

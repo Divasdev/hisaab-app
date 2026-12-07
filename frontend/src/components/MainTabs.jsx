@@ -2,7 +2,7 @@ import { NavLink } from 'react-router';
 import { cn } from '../lib/cn';
 import { SPENDING } from '../lib/features';
 
-/** Phones only: the two halves of Hisaab. Laptops have the same two in the sidebar. */
+/** Phones only: the two halves of Hisaab Karo. Laptops have the same two in the sidebar. */
 export function MainTabs() {
   if (!SPENDING) return null;
   const tab = ({ isActive }) =>

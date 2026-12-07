@@ -23,7 +23,7 @@ export function AuthSplit({ children }) {
       </main>
 
       <aside
-        aria-label="About Hisaab"
+        aria-label="About Hisaab Karo"
         className="flex flex-1 flex-col border-t border-line bg-pane px-4 pt-8 pb-[max(20px,env(safe-area-inset-bottom))] sm:px-6 lg:order-first lg:border-t-0 lg:border-r lg:px-10 lg:py-8 xl:px-12"
       >
         <div className="mx-auto w-full max-w-[440px] lg:mx-0 lg:max-w-none">
@@ -49,7 +49,7 @@ export function AuthHeading({ title, children }) {
   );
 }
 
-/** The line under the form that leads to the other screen ("New to Hisaab? Create an account"). */
+/** The line under the form that leads to the other screen ("New to Hisaab Karo? Create an account"). */
 export function AuthSwitch({ question, to, state, children }) {
   return (
     <p className="mt-5 flex flex-wrap items-center justify-center gap-x-2 text-[15px] text-ink-2">
@@ -72,7 +72,7 @@ const PAID = [
 ];
 
 /**
- * A made-up trip, worked through the way Hisaab does it: what was paid, each person's share,
+ * A made-up trip, worked through the way Hisaab Karo does it: what was paid, each person's share,
  * who gets back and who owes, and a payment struck through once it is made.
  * 12,000 + 2,400 + 3,200 = 17,600, split between 4 = 4,400 each.
  * Aman paid 12,000, so was owed 7,600. Karan has since paid Aman 4,400, which leaves 3,200:

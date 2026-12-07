@@ -29,7 +29,7 @@ function question(t) {
     const p = t.match_settlement;
     return { ask: 'Was this settling up?', other: { label: 'Marked as paid in a group', name: `${p.from_member.name} paid ${p.to_member.name}`, at: dayLabel(toISODate(new Date(p.created_at))) }, yes: 'Yes, settling up', no: 'No, separate', did: ['Linked. Not counted again', 'Kept as its own payment'] };
   }
-  return { ask: 'Did Hisaab read this right?', other: null, yes: null, no: 'Looks right', did: [null, 'Thanks, it counts now'] };
+  return { ask: 'Did Hisaab Karo read this right?', other: null, yes: null, no: 'Looks right', did: [null, 'Thanks, it counts now'] };
 }
 
 export default function ReviewPage() {
@@ -57,7 +57,7 @@ export default function ReviewPage() {
       <TopBar back="/spending" backLabel="Spending" title="Needs a look" />
       <Content>
         <LargeTitle>Needs a look</LargeTitle>
-        <p className="mt-2 text-[16px] leading-relaxed text-ink-2">Hisaab was not sure about these. They are not in your totals until you answer, and any answer can be undone.</p>
+        <p className="mt-2 text-[16px] leading-relaxed text-ink-2">Hisaab Karo was not sure about these. They are not in your totals until you answer, and any answer can be undone.</p>
         {!queue ? (
           <ListSkeleton rows={3} className="mt-6" />
         ) : queue.length === 0 ? (

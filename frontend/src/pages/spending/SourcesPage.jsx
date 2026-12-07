@@ -20,7 +20,7 @@ const parts = (i) =>
     .filter(Boolean)
     .join(' · ') || 'Nothing new';
 
-/** Where spending comes from, what Hisaab has learned, and how to take it all back. */
+/** Where spending comes from, what Hisaab Karo has learned, and how to take it all back. */
 export default function SourcesPage() {
   useTitle('Messages, Gmail and your data');
   const toast = useToast();
@@ -64,7 +64,7 @@ export default function SourcesPage() {
         ) : (
           <>
             <SectionHeader title="Bank messages" action={<Button size="sm" variant="secondary" className="h-11" to="/spending/import">Import</Button>} />
-            <p className="border-y border-line px-1 py-4 text-[16px] leading-relaxed text-ink-2">You copy and paste them. A website is not allowed to read your messages by itself, and Hisaab does not try to.</p>
+            <p className="border-y border-line px-1 py-4 text-[16px] leading-relaxed text-ink-2">You copy and paste them. A website is not allowed to read your messages by itself, and Hisaab Karo does not try to.</p>
 
             <SectionHeader title="Gmail receipts" />
             {gmail ? (
@@ -122,7 +122,7 @@ export default function SourcesPage() {
             )}
 
             <section aria-labelledby="learned-h">
-              <SectionHeader id="learned-h" title="What Hisaab remembers" />
+              <SectionHeader id="learned-h" title="What Hisaab Karo remembers" />
               {d.rules.length ? (
                 <List>
                   {d.rules.map((r) => (
@@ -200,7 +200,7 @@ export default function SourcesPage() {
         }
       >
         <ul className="divide-y divide-line border-y border-line text-[16px] leading-6">
-          <li className="py-3">Hisaab looks only for receipts from shops it knows. It does not open your other emails.</li>
+          <li className="py-3">Hisaab Karo looks only for receipts from shops it knows. It does not open your other emails.</li>
           <li className="py-3">It keeps the shop, amount, date and order number. Not the email.</li>
           <li className="py-3">It can read, never send or delete. You can disconnect whenever you like.</li>
         </ul>
@@ -211,7 +211,7 @@ export default function SourcesPage() {
         open={sheet === 'disconnect'}
         onClose={() => setSheet(null)}
         title="Disconnect Gmail?"
-        description="Hisaab gives up its access to your email either way."
+        description="Hisaab Karo gives up its access to your email either way."
         footer={
           <div className="grid gap-2">
             <Button size="lg" full loading={busy === 'keep'} disabled={Boolean(busy)} onClick={() => run('keep', () => api.disconnectGmail({ delete_data: false }), () => (setSheet(null), toast('Gmail disconnected')))}>

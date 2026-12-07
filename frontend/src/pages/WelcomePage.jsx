@@ -37,7 +37,7 @@ export default function WelcomePage() {
     <AuthFrame>
       <LargeTitle className="mt-10">Welcome, {user?.name.split(' ')[0]}</LargeTitle>
       <p className="mt-3 text-[17px] leading-relaxed text-ink-2">
-        Add your UPI ID. When a friend settles up with you, Hisaab opens their UPI app with your ID and the exact amount already filled in.
+        Add your UPI ID. When a friend settles up with you, Hisaab Karo opens their UPI app with your ID and the exact amount already filled in.
       </p>
       <form onSubmit={save} className="mt-8 space-y-4" noValidate>
         <TextField

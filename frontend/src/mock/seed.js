@@ -1,4 +1,4 @@
-// Demo data that looks like a real student's Hisaab: a hostel room, a flat, a trip, a settled group,
+// Demo data that looks like a real student's Hisaab Karo: a hostel room, a flat, a trip, a settled group,
 // and a PG where someone added Divas by email (so the in-app invite can be tried).
 // Dates are relative to today so the demo always looks fresh. Money is in paise.
 //
@@ -134,7 +134,7 @@ export function createSeed() {
   payment(flat.id, fD, fRi, 5000, 1);
   expense(flat.id, { description: 'Blinkit groceries', amount: 1876, paidBy: fRi, category: 'groceries', daysAgo: 1, hour: 20, split: 'exact', exact: { [fRi]: 712, [fD]: 640, [fS]: 524 } });
 
-  // ── Goa trip: Kabir was added by name and has not joined Hisaab ──
+  // ── Goa trip: Kabir was added by name and has not joined Hisaab Karo ──
   const goa = group('Goa trip, October', 'trip', arjun, 32, [arjun, divas, aman, riya, priya, { name: 'Kabir' }]);
   const [gAr, gD, gA, gRi, gP] = goa.ids;
   const five = [gAr, gD, gA, gRi, gP];
