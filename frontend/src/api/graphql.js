@@ -7,7 +7,7 @@ import { logGraphQL } from './devlog';
 import { db } from '../mock/db';
 import sdl from './schema.graphql?raw';
 
-const CODE_TO_STATUS = { UNAUTHENTICATED: 401, FORBIDDEN: 403, NOT_FOUND: 404, CONFLICT: 409, GONE: 410, BAD_USER_INPUT: 422 };
+const CODE_TO_STATUS = { UNAUTHENTICATED: 401, FORBIDDEN: 403, NOT_FOUND: 404, CONFLICT: 409, GONE: 410, BAD_USER_INPUT: 422, TOO_MANY: 429, INTERNAL: 500, INTERNAL_SERVER_ERROR: 500, UNAVAILABLE: 503 };
 const STATUS_TO_CODE = Object.fromEntries(Object.entries(CODE_TO_STATUS).map(([code, status]) => [status, code]));
 
 /**
