@@ -24,6 +24,8 @@ export { gql } from './graphql';
 export const REST_ROUTES = {
   signup: 'POST /api/auth/signup',
   login: 'POST /api/auth/login',
+  forgotPassword: 'POST /api/auth/forgot',
+  resetPassword: 'POST /api/auth/reset',
   getMe: 'GET /api/users/me',
   updateMe: 'PATCH /api/users/me',
   createGroup: 'POST /api/groups',
@@ -34,6 +36,7 @@ export const REST_ROUTES = {
   leaveGroup: 'DELETE /api/groups/{id}/members/me',
   getInvite: 'POST /api/groups/{id}/invites',
   resetInvite: 'POST /api/groups/{id}/invites/reset',
+  previewInvite: 'GET /api/invites/{token}/preview',
   joinInvite: 'POST /api/invites/{token}/join',
   acceptInvite: 'POST /api/members/{member_id}/accept',
   declineInvite: 'POST /api/members/{member_id}/decline',

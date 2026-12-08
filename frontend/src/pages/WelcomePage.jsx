@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../context/AuthContext';
 import { useTitle } from '../hooks/useTitle';
@@ -18,11 +18,21 @@ export default function WelcomePage() {
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [tried, setTried] = useState(false);
+  const upiRef = useRef(null);
   const looksWrong = upi.trim() && !UPI_ID_PATTERN.test(upi.trim());
   const done = () => navigate(location.state?.from || '/', { replace: true });
+  // Shown after leaving the box (only if what is there looks wrong), or after pressing Save with it empty.
+  const upiError = looksWrong && (touched || tried) ? 'That does not look like a UPI ID. It should look like name@bank.' : tried && !upi.trim() ? 'Type your UPI ID, or skip this for now.' : '';
 
   async function save(e) {
     e.preventDefault();
+    // The button always works; a problem shows under the box instead of a greyed-out button.
+    if (!upi.trim() || looksWrong) {
+      setTried(true);
+      upiRef.current.focus();
+      return;
+    }
     setBusy(true);
     try {
       await updateProfile({ upi_id: upi });
@@ -41,6 +51,7 @@ export default function WelcomePage() {
       </p>
       <form onSubmit={save} className="mt-8 space-y-4" noValidate>
         <TextField
+          ref={upiRef}
           label="UPI ID"
           placeholder="yourname@okaxis"
           autoCapitalize="none"
@@ -50,11 +61,11 @@ export default function WelcomePage() {
           value={upi}
           onChange={(e) => setUpi(e.target.value)}
           onBlur={() => setTouched(true)}
-          error={touched && looksWrong ? 'That does not look like a UPI ID. It should look like name@bank.' : ''}
+          error={upiError}
           hint="Find it in GPay, PhonePe or Paytm, under your profile."
         />
         <FormError>{error}</FormError>
-        <Button type="submit" size="lg" full loading={busy} disabled={!upi.trim() || looksWrong}>
+        <Button type="submit" size="lg" full loading={busy}>
           Save and continue
         </Button>
         <Button variant="quiet" size="md" full onClick={done}>

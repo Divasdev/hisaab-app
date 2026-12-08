@@ -1,10 +1,6 @@
-import { request, fail, me, logActivity, requireMember, requireAdmin, findMember, nextId } from './client';
+import { request, fail, me, logActivity, requireMember, requireAdmin, findMember, nextId, randomToken } from './client';
 
 const DAY = 24 * 3600_000;
-const randomToken = () => {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  return Array.from(bytes, (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 22);
-};
 const isActive = (inv) => !inv.revoked && new Date(inv.expires_at) > new Date();
 
 function newInvite(s, groupId, userId) {
@@ -42,6 +38,27 @@ export function resetInvite(groupId) {
     logActivity(s, group.id, user.id, 'invite_reset', {});
     return view(newInvite(s, group.id, user.id));
   }, { write: true });
+}
+
+/**
+ * GET /api/invites/{token}/preview -> { status, expires_at, invited_by: { name }, group: { name, kind, member_count } }
+ * No log in needed: the sign-up page shows it to someone who opened an invite link before having an account.
+ * Only the inviter's first name, the group's name and kind, and how many people are in it. Never anyone's
+ * full name, email or money. status is "open" or "expired"; an unknown or reset link is a 404.
+ */
+export function previewInvite(token) {
+  return request((s) => {
+    const inv = s.invites.find((i) => i.token === token);
+    if (!inv || inv.revoked) fail(404, 'This invite link does not work.');
+    const group = s.groups.find((g) => g.id === inv.group_id);
+    const inviter = s.users.find((u) => u.id === inv.created_by);
+    return {
+      status: isActive(inv) ? 'open' : 'expired',
+      expires_at: inv.expires_at,
+      invited_by: { name: inviter.name.split(' ')[0] },
+      group: { name: group.name, kind: group.kind, member_count: s.members.filter((m) => m.group_id === group.id && !m.removed_at).length },
+    };
+  });
 }
 
 /**

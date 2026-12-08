@@ -47,6 +47,12 @@ export function me(state) {
   return user;
 }
 
+/** A random, unguessable token for links (invites, password resets). */
+export function randomToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 22);
+}
+
 export const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, upi_id: u.upi_id });
 export const nextId = (state, key) => ++state.seq[key];
 

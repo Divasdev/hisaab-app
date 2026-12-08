@@ -1,4 +1,4 @@
-import { request, fail, me, publicUser, nextId, setToken, clearToken } from './client';
+import { request, fail, me, publicUser, nextId, setToken, clearToken, randomToken } from './client';
 import { UPI_ID_PATTERN } from '../lib/upi';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -30,6 +30,49 @@ export function login({ email, password }) {
     setToken(access_token);
     return { access_token, token_type: 'bearer', user: publicUser(user) };
   });
+}
+
+const RESET_MINUTES = 30;
+
+/**
+ * POST /api/auth/forgot  { email } -> 202, no body.
+ * The same answer whether or not the email has an account, so nobody can use it to find out who has one.
+ * The real server emails the link from a background job and never puts it in the response.
+ * This browser mock cannot send email, so it returns { demo_link } for the screen to show instead.
+ */
+export function forgotPassword({ email }) {
+  return request((s) => {
+    email = email.trim().toLowerCase();
+    if (!EMAIL.test(email)) fail(422, 'Enter a valid email address.');
+    s.password_resets ||= [];
+    const user = s.users.find((u) => u.email === email);
+    if (!user) return { demo_link: null };
+    // The real server keeps only a SHA-256 hash of the token, so a copy of the database cannot reset passwords.
+    const token = randomToken();
+    s.password_resets.push({ token, user_id: user.id, expires_at: new Date(Date.now() + RESET_MINUTES * 60_000).toISOString(), used_at: null });
+    return { demo_link: `/reset/${token}` };
+  }, { write: true });
+}
+
+/**
+ * POST /api/auth/reset  { token, password } -> 200 { access_token, token_type, user }  (logged in straight away)
+ * A link works once, for 30 minutes. Using it closes every other open link for the same account.
+ */
+export function resetPassword({ token, password }) {
+  return request((s) => {
+    const reset = (s.password_resets || []).find((r) => r.token === token);
+    if (!reset) fail(404, 'This reset link does not work. Ask for a new one.');
+    if (reset.used_at || new Date(reset.expires_at) <= new Date()) fail(410, 'This reset link has expired. Ask for a new one.');
+    if (password.length < 8) fail(422, 'Password must be at least 8 characters.');
+    const user = s.users.find((u) => u.id === reset.user_id);
+    user.password = password;
+    const now = new Date().toISOString();
+    s.password_resets.filter((r) => r.user_id === user.id && !r.used_at).forEach((r) => (r.used_at = now));
+    // The real server also adds 1 to users.token_version, so every token made before the reset stops working.
+    const access_token = `mock.${user.id}`;
+    setToken(access_token);
+    return { access_token, token_type: 'bearer', user: publicUser(user) };
+  }, { write: true });
 }
 
 /** GET /api/users/me -> user */

@@ -35,6 +35,12 @@ export function AuthProvider({ children }) {
     setUser(u);
     return u;
   }, []);
+  /** Set a new password from an emailed link. The server logs you in as that account. */
+  const resetPassword = useCallback(async (token, password) => {
+    const { user: u } = await api.resetPassword({ token, password });
+    setUser(u);
+    return u;
+  }, []);
   const updateProfile = useCallback(async (changes) => {
     const u = await api.updateMe(changes);
     setUser(u);
@@ -45,16 +51,25 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  const value = useMemo(() => ({ user, ready, login, signup, logout, updateProfile }), [user, ready, login, signup, logout, updateProfile]);
+  const value = useMemo(
+    () => ({ user, ready, login, signup, resetPassword, logout, updateProfile }),
+    [user, ready, login, signup, resetPassword, logout, updateProfile],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-/** Layout route: only logged-in people get through; others go to /login and come back after. */
+/**
+ * Layout route: only logged-in people get through; others go to log in and come back after.
+ * An invite link goes to sign up instead: most people who open one are new to the app.
+ */
 export function RequireAuth() {
   const { user, ready } = useAuth();
   const location = useLocation();
   if (!ready) return <Splash />;
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  if (!user) {
+    const to = location.pathname.startsWith('/join/') ? '/signup' : '/login';
+    return <Navigate to={to} replace state={{ from: location.pathname + location.search }} />;
+  }
   return <Outlet />;
 }
 

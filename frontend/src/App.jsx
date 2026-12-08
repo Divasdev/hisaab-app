@@ -5,6 +5,8 @@ import { AppShell } from './components/AppShell';
 import { SPENDING } from './lib/features';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 import WelcomePage from './pages/WelcomePage';
 import HomePage from './pages/HomePage';
 import NewGroupPage from './pages/NewGroupPage';
@@ -40,7 +42,10 @@ export default function App() {
       <Route element={<GuestOnly />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/forgot" element={<ForgotPasswordPage />} />
       </Route>
+      {/* Open whether or not you are logged in: a reset link logs you in as the account it belongs to. */}
+      <Route path="/reset/:token" element={<ResetPasswordPage />} />
 
       <Route element={<RequireAuth />}>
         <Route path="/welcome" element={<WelcomePage />} />

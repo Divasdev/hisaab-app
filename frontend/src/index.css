@@ -31,11 +31,6 @@
   --toast: #1b1c1f;
   --toast-ink: #ffffff;
   --toast-action: #a9bdf7;
-  /* Log in and sign up only: the product side of the split screen, and the example card on it. */
-  --pane: #f6f7f9;
-  --card: #ffffff;
-  --card-line: #d9dbe0;
-  --card-shadow: 0 1px 2px rgb(27 28 31 / 0.05), 0 18px 36px -22px rgb(27 28 31 / 0.24);
 
   color-scheme: light;
 }
@@ -64,10 +59,6 @@
   --toast: #eceef1;
   --toast-ink: #121316;
   --toast-action: #1d3f9e;
-  --pane: #181a1e;
-  --card: #202228;
-  --card-line: #31343c;
-  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 24px 44px -24px rgb(0 0 0 / 0.7);
 
   color-scheme: dark;
 }
@@ -91,10 +82,6 @@
   --color-owed-soft: var(--owed-soft);
   --color-owe: var(--owe);
   --color-owe-soft: var(--owe-soft);
-  --color-pane: var(--pane);
-  --color-card: var(--card);
-  --color-card-line: var(--card-line);
-  --shadow-card: var(--card-shadow);
 }
 
 @theme {
@@ -109,7 +96,19 @@
 
   --animate-fade: fade 160ms ease-out both;
   --animate-rise: rise 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* A line of the example hisaab, written from left to right. The clip box is wider than the line,
+     so descenders and the strike are never cut off. */
+  --animate-write: write 340ms cubic-bezier(0.33, 1, 0.68, 1) both;
+  /* A rule (the double underline under a total) drawn from left to right. */
+  --animate-draw: draw 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 
+  @keyframes write {
+    from { clip-path: inset(-40% 100% -40% -8px); }
+    to { clip-path: inset(-40% -8px -40% -8px); }
+  }
+  @keyframes draw {
+    from { transform: scaleX(0); }
+  }
   @keyframes fade {
     from { opacity: 0; }
   }
@@ -147,9 +146,9 @@
     right: 0;
     top: 50%;
     height: 1.5px;
-    background: var(--ink);
+    background: var(--strike-color, var(--ink));
     transform-origin: left center;
-    animation: strike-draw 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: strike-draw var(--strike-duration, 220ms) cubic-bezier(0.22, 1, 0.36, 1) var(--strike-delay, 0ms) both;
     pointer-events: none;
   }
 }
@@ -240,6 +239,7 @@
   ::before,
   ::after {
     animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
