@@ -2,6 +2,8 @@
 // Icons are used only where a word cannot go (back, close, copy, show password...).
 // Categories, group kinds and activity types use words instead of pictures.
 const P = {
+  overview: <path d="M3 3h5v6H3zM12 3h5v3h-5zM3 13h5v4H3zM12 10h5v7h-5z" />,
+  wallet: <path d="M3 6V4l11-2v4M2 6h16v11H2zM18 10h-5v3h5" />,
   plus: <path d="M10 3.5v13M3.5 10h13" />,
   minus: <path d="M3.5 10h13" />,
   x: <path d="M4.5 4.5l11 11M15.5 4.5l-11 11" />,
