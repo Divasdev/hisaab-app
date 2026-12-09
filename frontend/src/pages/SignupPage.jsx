@@ -59,14 +59,9 @@ export default function SignupPage() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout carry={{ from, email: form.email.trim() }}>
       <InviteNote token={inviteTokenFrom(from)} action="signup" />
-      <AuthHeading title="Create your account">
-        Already have one?{' '}
-        <TextLink to="/login" state={{ from, email: form.email.trim() }}>
-          Log in
-        </TextLink>
-      </AuthHeading>
+      <AuthHeading title="Create your account" />
 
       <form onSubmit={submit} noValidate>
         <div className="space-y-5">
