@@ -41,7 +41,7 @@ export function describeActivity(a, meUserId) {
 /** One line of the feed: the sentence, then where and when in a quieter line under it. */
 export function ActivityItem({ item, meId, showGroup }) {
   return (
-    <li className="px-1 py-3.5">
+    <li className="activity-line">
       <p className="text-[16px] leading-6 text-ink">{describeActivity(item, meId)}</p>
       <p className="mt-0.5 text-[14px] leading-5 text-ink-2">
         {showGroup && item.group ? `${item.group.name} · ` : ''}
