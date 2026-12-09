@@ -6,7 +6,7 @@ import { CATEGORIES, GROUP_KINDS } from '../lib/categories';
 import { cn } from '../lib/cn';
 import { Icon } from '../components/Icon';
 import { Avatar, AvatarStack } from '../components/ui/Avatar';
-import { BrandMark, Wordmark } from '../components/ui/Brand';
+import { Wordmark } from '../components/ui/Brand';
 import { Button, IconButton } from '../components/ui/Button';
 import { Card, List, Row, SectionHeader } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -31,7 +31,7 @@ const people = [
 
 // Every colour token, with what it is for. Red and green only ever mean money direction.
 const swatches = [
-  ['bg', 'Page', 'the white page'],
+  ['bg', 'Page', 'the warm paper canvas'],
   ['surface-2', 'Row hover', 'a row under the pointer'],
   ['sunken', 'Pressed', 'pressed rows, loading bars'],
   ['line', 'Rule', 'hairlines between rows'],
@@ -39,9 +39,9 @@ const swatches = [
   ['ink', 'Ink', 'text'],
   ['ink-2', 'Ink, secondary', 'hints, meta lines'],
   ['ink-3', 'Ink, faint', 'placeholders'],
-  ['accent', 'Ballpoint blue', 'primary buttons, your avatar'],
-  ['accent-text', 'Ballpoint blue, text', 'totals, links, focus rings'],
-  ['accent-soft', 'Blue wash', 'hover on blue outlines'],
+  ['accent', 'Chilli red', 'primary buttons, your avatar'],
+  ['accent-text', 'Chilli red, text', 'totals, links, focus rings'],
+  ['accent-soft', 'Chilli wash', 'hover on outlined actions'],
   ['owe', 'You owe', 'money you have to pay'],
   ['owe-soft', 'You owe, wash', 'hover on red outlines'],
   ['owed', 'You get back', 'money coming back to you'],
@@ -68,7 +68,7 @@ export default function DesignPage() {
       <Content>
         <LargeTitle>Design system</LargeTitle>
         <p className="mt-1.5 text-[16px] leading-relaxed text-ink-2">
-          Last Page: the hisaab kept the way friends keep it on the last page of a notebook. Every part Hisaab Karo is built from, in light and dark.
+          Paper, ink and chilli red. The type, amounts and controls used throughout Hisaab Karo.
         </p>
         <Segmented
           className="mt-5"
@@ -85,7 +85,7 @@ export default function DesignPage() {
         <SectionHeader title="Name" />
         <div className="flex items-center gap-4 border-y border-line py-5">
           <Wordmark className="text-[32px]" />
-          <BrandMark size="lg" />
+          <em className="font-editorial text-3xl">Four clear shares.</em>
         </div>
 
         <SectionHeader title="Colour" />
@@ -102,27 +102,27 @@ export default function DesignPage() {
 
         <SectionHeader title="Type" />
         <List>
-          <TypeLine note="Martel 800 · big totals (font-display, tabular)">
+          <TypeLine note="DM Sans 800 · big totals (font-display, tabular)">
             <span className="tabular font-display text-[52px] leading-[1.15] text-accent-text">₹1,20,000</span>
           </TypeLine>
-          <TypeLine note="Martel 800 · page title 32 (LargeTitle)">
+          <TypeLine note="DM Sans 800 · page title 32 (LargeTitle)">
             <span className="font-display text-[32px] leading-10">Your hisaab</span>
           </TypeLine>
-          <TypeLine note="Hind 700 · section heading 20 (SectionHeader)">
+          <TypeLine note="DM Sans 700 · section heading 20 (SectionHeader)">
             <span className="text-[20px] leading-tight font-bold">Groups</span>
           </TypeLine>
-          <TypeLine note="Hind 600 · row title 17">
+          <TypeLine note="DM Sans 600 · row title 17">
             <span className="text-[17px] leading-6 font-semibold">Room 204, Godavari</span>
           </TypeLine>
-          <TypeLine note="Hind 400 · body 16">
+          <TypeLine note="DM Sans 400 · body 16">
             <span className="text-[16px]">Plain sentences, one idea at a time.</span>
           </TypeLine>
-          <TypeLine note="Hind 400 · secondary 14, ink-2">
+          <TypeLine note="DM Sans 400 · secondary 14, ink-2">
             <span className="text-[14px] text-ink-2">4 members · 54 min ago</span>
           </TypeLine>
         </List>
 
-        <SectionHeader title="Notebook marks" />
+        <SectionHeader title="Balances and payments" />
         <div className="space-y-8 border-y border-line py-6">
           <BigTotal paise={-1053209} lead="You owe, overall" />
           <BigTotal paise={124000} size="md" />
@@ -204,10 +204,10 @@ export default function DesignPage() {
           <Avatar user={people[4]} size="xs" />
           <Avatar user={people[3]} size="md" />
         </div>
-        <p className="mt-2 text-[14px] text-ink-2">Blue plate: you. Dashed: added by name, not joined yet.</p>
+        <p className="mt-2 text-[14px] text-ink-2">Filled initials identify you. Dashed: added by name, not joined yet.</p>
         <AvatarStack className="mt-4" users={people} max={5} />
 
-        <SectionHeader title="Words, not icons" />
+        <SectionHeader title="Group and expense labels" />
         <p className="text-[15px] leading-relaxed text-ink-2">Group kinds and categories are named, never drawn.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {GROUP_KINDS.map((k) => (
