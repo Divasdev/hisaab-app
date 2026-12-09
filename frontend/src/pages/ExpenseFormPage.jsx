@@ -213,8 +213,8 @@ function ExpenseForm({ group, existing, payment }) {
           </IconButton>
         }
       />
-      <Content>
-        <form id="expense-form" onSubmit={save} noValidate>
+      <Content className="expense-workspace">
+        <form id="expense-form" className="paper-form" onSubmit={save} noValidate>
           <p className="pt-2 text-[16px] text-ink-2">{group.name}</p>
           {payment && (
             <p className="mt-3 border-y border-line py-3 text-[15px] leading-snug text-ink-2">
@@ -229,7 +229,7 @@ function ExpenseForm({ group, existing, payment }) {
             </label>
             <div
               className={cn(
-                'mt-1 flex items-baseline gap-1.5 border-b-2 border-line-strong pt-1 pb-1.5 font-display leading-[1.3] focus-within:border-accent-text',
+                'mt-1 flex items-baseline gap-1.5 border-b border-dashed border-line-strong pt-1 pb-1.5 font-display leading-[1.3] focus-within:border-accent-text',
                 amountSize,
               )}
             >
@@ -260,6 +260,33 @@ function ExpenseForm({ group, existing, payment }) {
             enterKeyHint="done"
             autoComplete="off"
           />
+
+          {/* Who paid and how it is split, written out as two lines. Each opens its own sheet. */}
+          <List className="mt-8">
+            <Row
+              onClick={() => setSheet('payer')}
+              aria-label={`Paid by ${people.name(paidBy)}. Change`}
+              title={
+                <>
+                  <span className="font-normal text-ink-2">Paid by </span>
+                  {people.name(paidBy)}
+                </>
+              }
+              trailing={<Avatar user={people.get(paidBy)} size="sm" me={paidBy === meId} />}
+              chevron
+            />
+            <Row
+              onClick={() => setSheet('split')}
+              title={
+                <>
+                  <span className="font-normal text-ink-2">Split </span>
+                  {SPLIT_WORD[splitType]}
+                </>
+              }
+              subtitle={<span className={cn('tabular', exactOff && 'font-medium text-owe')}>{summary()}</span>}
+              chevron
+            />
+          </List>
 
           {/* Category: guessed from the description, shown as words. Tapping one fixes it. */}
           <div className="mt-6" role="group" aria-labelledby="category-label">
@@ -293,33 +320,6 @@ function ExpenseForm({ group, existing, payment }) {
             </div>
           </div>
 
-          {/* Who paid and how it is split, written out as two lines. Each opens its own sheet. */}
-          <List className="mt-8">
-            <Row
-              onClick={() => setSheet('payer')}
-              aria-label={`Paid by ${people.name(paidBy)}. Change`}
-              title={
-                <>
-                  <span className="font-normal text-ink-2">Paid by </span>
-                  {people.name(paidBy)}
-                </>
-              }
-              trailing={<Avatar user={people.get(paidBy)} size="sm" me={paidBy === meId} />}
-              chevron
-            />
-            <Row
-              onClick={() => setSheet('split')}
-              title={
-                <>
-                  <span className="font-normal text-ink-2">Split </span>
-                  {SPLIT_WORD[splitType]}
-                </>
-              }
-              subtitle={<span className={cn('tabular', exactOff && 'font-medium text-owe')}>{summary()}</span>}
-              chevron
-            />
-          </List>
-
           <DateField className="mt-7" value={date} onChange={setDate} />
 
           {noteOpen ? (
@@ -345,6 +345,22 @@ function ExpenseForm({ group, existing, payment }) {
             </div>
           )}
         </form>
+        <aside className="split-preview receipt-summary" aria-label="Split preview">
+          <h2>Split preview</h2>
+          <p className="mt-1 break-words text-sm text-ink-2">{description.trim() || group.name}</p>
+          {preview.length ? (
+            <dl className="mt-4">
+              {preview.map((row) => (
+                <div key={row.member_id} className="flex justify-between gap-3 border-t border-line py-2">
+                  <dt className="min-w-0 break-words">{people.name(row.member_id)}</dt>
+                  <dd className="shrink-0 tabular">{formatINR(row.amount_paise, { exact: true })}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : <p className="mt-4 text-sm text-ink-2">Enter an amount and choose who to split with.</p>}
+          <p className="preview-total"><span>Bill total</span><strong>{formatINR(amount || 0)}</strong></p>
+          {exactOff && <p className="mt-2 text-sm text-owe">{summary()}</p>}
+        </aside>
       </Content>
 
       <BottomBar>
