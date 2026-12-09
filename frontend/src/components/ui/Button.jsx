@@ -2,15 +2,14 @@ import { Link } from 'react-router';
 import { cn } from '../../lib/cn';
 
 // No hover animation and no shrinking on tap: a button changes colour while pressed, that is all.
-// Hind sits a little high in its box, so labels get 2px of top padding to look centred.
 const base =
-  'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap pt-0.5 font-semibold disabled:pointer-events-none disabled:opacity-45';
+  'inline-flex select-none items-center justify-center gap-2 text-center leading-tight font-semibold disabled:pointer-events-none disabled:opacity-45';
 
 const variants = {
   primary: 'bg-accent text-accent-ink hover:bg-accent-hover active:bg-accent-hover',
-  secondary: 'border-[1.5px] border-accent-text bg-surface text-accent-text hover:bg-accent-soft active:bg-accent-soft',
-  // Older screens ask for "tinted"; in this design it is the same outlined blue button.
-  tinted: 'border-[1.5px] border-accent-text bg-surface text-accent-text hover:bg-accent-soft active:bg-accent-soft',
+  secondary: 'border border-line-strong bg-surface text-ink hover:bg-accent-soft active:bg-accent-soft',
+  // Older screens ask for "tinted"; in this design it is the same secondary action.
+  tinted: 'border border-line-strong bg-surface text-ink hover:bg-accent-soft active:bg-accent-soft',
   danger: 'border-[1.5px] border-owe bg-surface text-owe hover:bg-owe-soft active:bg-owe-soft',
   ghost: 'text-ink-2 hover:bg-sunken hover:text-ink active:bg-sunken',
   // A second way in that should not compete with the filled button next to it.
@@ -19,9 +18,9 @@ const variants = {
 };
 
 const sizes = {
-  lg: 'h-14 rounded-xl px-5 text-[18px]',
-  md: 'h-12 rounded-[10px] px-4 text-[16px]',
-  sm: 'h-11 rounded-lg px-3.5 text-[15px]',
+  lg: 'h-14 rounded-lg px-5 text-[18px]',
+  md: 'h-12 rounded-md px-4 text-[16px]',
+  sm: 'h-11 rounded-md px-3.5 text-[15px]',
 };
 
 export function Spinner({ className }) {
