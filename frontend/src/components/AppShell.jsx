@@ -10,6 +10,7 @@ import { SPENDING } from '../lib/features';
 import { Icon } from './Icon';
 import { Avatar } from './ui/Avatar';
 import { Button } from './ui/Button';
+import { ThemeSwitch } from './ui/ThemeSwitch';
 import { Wordmark } from './ui/Brand';
 import { BalanceInline } from './ui/Money';
 import { Skeleton } from './ui/Skeleton';
@@ -23,7 +24,7 @@ export function AppShell() {
     window.scrollTo(0, 0);
   }, [pathname]);
   return (
-    <div className="lg:grid lg:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="lg:grid lg:grid-cols-[minmax(240px,19vw)_minmax(0,1fr)]">
       <a
         href="#main"
         className="sr-only z-70 rounded-lg bg-accent px-4 py-2 font-semibold text-accent-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -39,14 +40,14 @@ export function AppShell() {
 }
 
 const navItem = ({ isActive }) =>
-  cn('flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-[16px] hover:bg-sunken', isActive ? 'font-semibold text-ink' : 'text-ink-2 hover:text-ink');
+  cn('flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-[16px] hover:bg-sunken', isActive ? 'bg-surface font-semibold text-accent-text' : 'text-ink-2 hover:text-ink');
 
 /** Laptop only: the groups down the left, like an index on the first page of a notebook. */
 function Sidebar() {
   const { user } = useAuth();
   const groups = useApi(() => gql(SIDEBAR_GROUPS), []);
   return (
-    <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface-2 lg:flex">
+    <aside className="app-rail sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface-2 lg:flex">
       <div className="px-6 pt-6 pb-6">
         <Link to="/" className="inline-flex rounded-md pt-1">
           <Wordmark className="text-[26px]" />
@@ -54,11 +55,11 @@ function Sidebar() {
       </div>
       <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-4">
         <NavLink to="/" end className={navItem}>
-          <span className="pt-0.5">Overview</span>
+          <Icon name="overview" size={17} /><span>Overview</span>
         </NavLink>
         {SPENDING && (
           <NavLink to="/spending" className={navItem}>
-            <span className="pt-0.5">My spending</span>
+            <Icon name="wallet" size={17} /><span>My spending</span>
           </NavLink>
         )}
         <div className="flex items-center justify-between px-3 pt-7 pb-2">
@@ -90,6 +91,7 @@ function Sidebar() {
         </ul>
       </nav>
       <div className="border-t border-line p-3">
+        <ThemeSwitch className="mb-2" />
         <NavLink to="/account" className={navItem}>
           <Avatar user={user} size="sm" me />
           <span className="min-w-0 flex-1 pt-0.5">
