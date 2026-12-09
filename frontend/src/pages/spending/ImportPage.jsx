@@ -73,29 +73,31 @@ export default function ImportPage() {
       <Content>
         <LargeTitle>Import messages</LargeTitle>
         <p className="mt-2 text-[16px] leading-relaxed text-ink-2">Copy the payment messages from your bank and paste them here. Any number at once, in any order. OTPs and offers are skipped.</p>
-        <label htmlFor="sms" className="mt-6 block text-[15px] font-semibold">
-          Bank messages
-        </label>
-        <textarea
-          id="sms"
-          ref={box}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={'Sent Rs.286.00 From HDFC Bank A/C *4821 To SWIGGY On 30-11-26. Ref 6335...'}
-          spellCheck={false}
-          autoCapitalize="off"
-          autoComplete="off"
-          className={cn(inputClass, 'mt-1.5 h-56 resize-y py-3 leading-relaxed sm:h-72')}
-        />
-        <div className="mt-3 flex flex-wrap gap-2">
-          {canPaste && (
-            <Button variant="secondary" size="sm" className="h-11" icon={<Icon name="paste" size={16} />} onClick={paste}>
-              Paste
+        <div className="import-workbench">
+          <label htmlFor="sms" className="mt-6 block text-[15px] font-semibold">
+            Bank messages
+          </label>
+          <textarea
+            id="sms"
+            ref={box}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={'Sent Rs.286.00 From HDFC Bank A/C *4821 To SWIGGY On 30-11-26. Ref 6335...'}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoComplete="off"
+            className={cn(inputClass, 'mt-1.5 h-56 resize-y py-3 leading-relaxed sm:h-72')}
+          />
+          <div className="mt-3 flex flex-wrap gap-2">
+            {canPaste && (
+              <Button variant="secondary" size="sm" className="h-11" icon={<Icon name="paste" size={16} />} onClick={paste}>
+                Paste
+              </Button>
+            )}
+            <Button variant="quiet" size="sm" className={cn('h-11', !canPaste && '-ml-3.5')} onClick={sample}>
+              Try with sample messages
             </Button>
-          )}
-          <Button variant="quiet" size="sm" className={cn('h-11', !canPaste && '-ml-3.5')} onClick={sample}>
-            Try with sample messages
-          </Button>
+          </div>
         </div>
         {error && (
           <div className="mt-4">
