@@ -7,13 +7,8 @@ import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import { beforeSend } from './lib/analytics';
-// Self-hosted fonts (Indian Type Foundry). Each file covers Latin plus the ₹ sign and Devanagari.
-import '@fontsource/hind/400.css';
-import '@fontsource/hind/500.css';
-import '@fontsource/hind/600.css';
-import '@fontsource/hind/700.css';
-import '@fontsource/martel/700.css';
-import '@fontsource/martel/800.css';
+import '@fontsource-variable/dm-sans';
+import '@fontsource/instrument-serif/400-italic.css';
 import './index.css';
 
 createRoot(document.getElementById('root')).render(
