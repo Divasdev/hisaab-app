@@ -44,7 +44,7 @@ export default function NewGroupPage() {
       <Content>
         <LargeTitle>New group</LargeTitle>
         <p className="mt-1.5 text-[16px] leading-relaxed text-ink-2">Add your friends by name. You can split with them straight away, and invite them after.</p>
-        <form id="new-group" onSubmit={create} className="mt-7">
+        <form id="new-group" onSubmit={create} className="paper-form mt-7">
           <TextField
             label="Group name"
             placeholder="Room 204, Flat 3B, Goa trip…"
