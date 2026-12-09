@@ -14,6 +14,7 @@ import { ActivityItem } from '../components/ActivityItem';
 import { GroupRow } from '../components/GroupRow';
 import { MainTabs } from '../components/MainTabs';
 import { Avatar } from '../components/ui/Avatar';
+import { ThemeSwitch } from '../components/ui/ThemeSwitch';
 import { Wordmark } from '../components/ui/Brand';
 import { Button } from '../components/ui/Button';
 import { Card, List, Row, SectionHeader } from '../components/ui/Card';
@@ -50,12 +51,15 @@ export default function HomePage() {
           </Link>
         }
         right={
-          <Link to="/account" aria-label="Account" className="rounded-lg lg:hidden">
-            <Avatar user={user} size="md" me />
-          </Link>
+          <div className="flex items-center gap-1 lg:hidden">
+            <ThemeSwitch compact />
+            <Link to="/account" aria-label="Account" className="rounded-lg">
+              <Avatar user={user} size="md" me />
+            </Link>
+          </div>
         }
       />
-      <Content>
+      <Content className="overview-page">
         <MainTabs />
         <p className="pt-2 text-[16px] text-ink-2 max-lg:pt-5">Hi, {user?.name.split(' ')[0]}</p>
         <div className="flex items-end justify-between gap-4">
@@ -69,7 +73,6 @@ export default function HomePage() {
 
         {!none && <Overall data={home.data?.my_balance} />}
         <PendingInvites invites={home.data?.my_invites} />
-        {SPENDING && home.data && <SpendingLine />}
 
         {none ? (
           <>
@@ -106,8 +109,8 @@ export default function HomePage() {
             </section>
           </>
         ) : (
-          <>
-            <section className="lg:hidden" aria-labelledby="groups-h">
+          <div className="overview-ledgers">
+            <section aria-labelledby="groups-h">
               <SectionHeader
                 id="groups-h"
                 title="Groups"
@@ -127,7 +130,7 @@ export default function HomePage() {
                 </List>
               )}
             </section>
-            <section className="hidden lg:block" aria-labelledby="recent-h">
+            <section aria-labelledby="recent-h">
               <SectionHeader id="recent-h" title="Recent activity" />
               {!home.data ? (
                 <ListSkeleton rows={5} />
@@ -139,8 +142,9 @@ export default function HomePage() {
                 </List>
               )}
             </section>
-          </>
+          </div>
         )}
+        {SPENDING && home.data && <SpendingLine />}
       </Content>
 
       {!none && (
@@ -212,14 +216,16 @@ function PendingInvites({ invites }) {
   return (
     <section aria-label="Invites" className="mt-8 space-y-3">
       {invites.map((inv) => (
-        <Card key={inv.member_id}>
-          <p className="text-[16px] leading-snug">
+        <Card key={inv.member_id} className="invitation-strip">
+          <div>
+            <p className="text-[16px] leading-snug">
             <b className="font-semibold">{inv.added_by.name.split(' ')[0]}</b> added you to <b className="font-semibold">{inv.group.name}</b>
           </p>
           <p className="mt-0.5 text-[14px] text-ink-2">
             as “{inv.name}” · {inv.group.member_count} people
           </p>
-          <div className="mt-4 grid grid-cols-2 gap-2">
+          </div>
+          <div className="invite-actions">
             <Button size="sm" loading={busy === `${inv.member_id}-true`} disabled={Boolean(busy)} onClick={() => answer(inv, true)}>
               Join
             </Button>
@@ -247,24 +253,12 @@ function Overall({ data }) {
   const net = data.net_paise;
   const lead = net > 0 ? 'You get back, overall' : net < 0 ? 'You owe, overall' : 'Overall';
   return (
-    <section aria-label="Overall balance" className="mt-7">
-      <BigTotal paise={net} lead={lead} settledText="All settled up" />
-      {(data.i_owe_paise !== 0 || data.owed_to_me_paise !== 0) && (
-        <div className="mt-5 text-[15px] leading-6 text-ink-2">
-          {data.i_owe_paise !== 0 && (
-            <p>
-              <b className="tabular font-semibold text-owe">{formatINR(data.i_owe_paise)}</b> to pay in {data.groups_owe}{' '}
-              {data.groups_owe === 1 ? 'group' : 'groups'}
-            </p>
-          )}
-          {data.owed_to_me_paise !== 0 && (
-            <p>
-              <b className="tabular font-semibold text-owed">{formatINR(data.owed_to_me_paise)}</b> to get back from {data.groups_owed}{' '}
-              {data.groups_owed === 1 ? 'group' : 'groups'}
-            </p>
-          )}
-        </div>
-      )}
+    <section aria-label="Overall balance" className="overall-statement">
+      <BigTotal paise={net} lead={lead} settledText={data.i_owe_paise ? '₹0 net' : 'All settled up'} />
+      <dl className="statement-breakdown">
+        <div><dt>To pay <small>{data.groups_owe} {data.groups_owe === 1 ? 'group' : 'groups'}</small></dt><dd>{formatINR(data.i_owe_paise)}</dd></div>
+        <div><dt>To get back <small>{data.groups_owed} {data.groups_owed === 1 ? 'group' : 'groups'}</small></dt><dd>{formatINR(data.owed_to_me_paise)}</dd></div>
+      </dl>
     </section>
   );
 }
