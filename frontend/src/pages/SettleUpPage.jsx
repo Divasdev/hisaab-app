@@ -75,7 +75,7 @@ export default function SettleUpPage() {
                 s.open.length + s.done.length > 0 && (
                   <section key={s.id} aria-labelledby={`settle-${s.id}`}>
                     <SectionHeader id={`settle-${s.id}`} title={s.title} />
-                    <List>
+                    <List className="settlement-list">
                       {s.open.map((p) => (
                         <PlanRow
                           key={pairKey(p)}
@@ -293,7 +293,7 @@ function SettleSheet({ payment, group, people, me, onClose, onPaid, onUndo }) {
             <PersonBadge user={to} label={people.first(p.to_member_id)} me={iGet} />
           </div>
 
-          <label className="block border-t border-line pt-5 text-center">
+          <label className="settlement-amount block border-y border-dashed border-line-strong bg-surface-2 py-4 text-center">
             <span className="text-[15px] font-semibold text-ink-2">Amount</span>
             <span className="mt-1 flex items-baseline justify-center font-display text-accent-text">
               <span className="mr-1 text-[28px]">₹</span>
@@ -315,7 +315,7 @@ function SettleSheet({ payment, group, people, me, onClose, onPaid, onUndo }) {
             {iPay && to.upi_id && mobile && (
               <>
                 <Button size="lg" full disabled={!amount} onClick={openUpi} icon={<Icon name="smartphone" size={20} />}>
-                  Pay {formatINR(amount)} with UPI
+                  Pay {to.name.split(' ')[0]} {formatINR(amount)} via UPI
                 </Button>
                 <p className="pb-1 text-center text-[14px] text-ink-2">Opens GPay, PhonePe, Paytm or any UPI app.</p>
               </>
