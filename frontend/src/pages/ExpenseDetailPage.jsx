@@ -110,9 +110,9 @@ export default function ExpenseDetailPage() {
             </div>
 
             {/* The amount, written like a total at the bottom of a page. */}
-            <section aria-label="Amount" className="mt-7">
+            <section aria-label="Amount" className="receipt-summary mt-7">
               <p className="tabular font-display text-[44px] leading-[1.15] break-words text-accent-text min-[380px]:text-[52px]">
-                <span className={cn('relative inline-block double-underline', deleted && 'strike-draw')}>{formatINR(e.amount_paise)}</span>
+                <span className={cn('relative inline-block', deleted && 'strike-draw')}>{formatINR(e.amount_paise)}</span>
               </p>
               <p className="mt-4 text-[16px] leading-6 text-ink-2">
                 Paid by <span className="font-semibold text-ink">{people.name(e.paid_by, true)}</span> {onDay(e.date)}
