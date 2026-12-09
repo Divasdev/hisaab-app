@@ -112,10 +112,10 @@ export default function TransactionPage() {
       />
       <Content>
         <LargeTitle className={cn('break-words', deleted && 'struck text-ink-2')}>{t.merchant}</LargeTitle>
-        <section aria-label="Amount" className="mt-5">
+        <section aria-label="Amount" className="receipt-summary mt-5">
           {credit && <p className="text-[16px] font-semibold text-owed">Came in</p>}
           <p className="tabular font-display text-[44px] leading-[1.15] break-words text-accent-text min-[380px]:text-[52px]">
-            <span className={cn('relative inline-block double-underline', deleted && 'strike-draw')}>{formatINR(t.amount_paise)}</span>
+            <span className={cn('relative inline-block', deleted && 'strike-draw')}>{formatINR(t.amount_paise)}</span>
           </p>
           <p className="mt-4 text-[16px] leading-6 text-ink-2">{when(t)}</p>
         </section>
