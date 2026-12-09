@@ -89,7 +89,7 @@ function Form({ t, custom }) {
         }
       />
       <Content>
-        <form id="payment-form" onSubmit={save} noValidate>
+        <form id="payment-form" className="paper-form" onSubmit={save} noValidate>
           <Segmented
             label="Money out or in"
             value={direction}
