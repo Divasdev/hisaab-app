@@ -11,6 +11,7 @@ import { MainTabs } from '../../components/MainTabs';
 import { CategoryRing, DayBars, MonthBars } from '../../components/spend/charts';
 import { LineRow } from '../../components/spend/LineRow';
 import { Avatar } from '../../components/ui/Avatar';
+import { ThemeSwitch } from '../../components/ui/ThemeSwitch';
 import { Wordmark } from '../../components/ui/Brand';
 import { Button, IconButton } from '../../components/ui/Button';
 import { Card, List, Row, SectionHeader } from '../../components/ui/Card';
@@ -43,12 +44,15 @@ export default function SpendingPage() {
           </Link>
         }
         right={
-          <Link to="/account" aria-label="Account" className="rounded-lg lg:hidden">
-            <Avatar user={user} size="md" me />
-          </Link>
+          <div className="flex items-center gap-1 lg:hidden">
+            <ThemeSwitch compact />
+            <Link to="/account" aria-label="Account" className="rounded-lg">
+              <Avatar user={user} size="md" me />
+            </Link>
+          </div>
         }
       />
-      <Content>
+      <Content className="spending-page">
         <MainTabs />
         <div className="flex items-center justify-between gap-3 pt-5 lg:pt-2">
           <LargeTitle>{monthLabel(month)}</LargeTitle>
@@ -78,7 +82,15 @@ export default function SpendingPage() {
           <FirstTime />
         ) : (
           <>
-            <Total s={d.spending} month={month} now={now} />
+            <div className="spending-overview">
+              <Total s={d.spending} month={month} now={now} />
+              {d.spending.spent_paise > 0 && (
+                <section className="spending-chart" aria-labelledby="days-h">
+                  <h2 id="days-h">Day by day</h2>
+                  <DayBars key={month} days={d.spending.days} today={todayISO()} />
+                </section>
+              )}
+            </div>
             {d.review_queue.length > 0 && (
               <Card className="mt-7">
                 <p className="text-[16px] leading-snug font-semibold">
@@ -133,10 +145,6 @@ export default function SpendingPage() {
               <div className="pb-5">
                 {d.spending.spent_paise > 0 && (
                   <>
-                    <section aria-labelledby="days-h">
-                      <SectionHeader id="days-h" title="Day by day" />
-                      <DayBars key={month} days={d.spending.days} today={todayISO()} />
-                    </section>
                     <section aria-labelledby="cat-h">
                       <SectionHeader id="cat-h" title="Where it went" />
                       <CategoryRing key={month} rows={d.spending.by_category} total={d.spending.spent_paise} custom={custom} month={month} />
@@ -185,10 +193,10 @@ function Total({ s, month, now }) {
   const diff = s.spent_paise - before;
   const left = s.income_paise - s.spent_paise;
   return (
-    <section aria-label="Total spent" className="mt-5">
+    <section aria-label="Total spent" className="receipt-summary">
       <p className="text-[16px] leading-[22px] font-semibold text-ink-2">You spent</p>
       <p className="tabular mt-1.5 font-display text-[44px] leading-[1.15] break-words text-accent-text min-[380px]:text-[52px]">
-        <span className={s.spent_paise ? 'double-underline' : undefined}>{formatINR(s.spent_paise)}</span>
+        {formatINR(s.spent_paise)}
       </p>
       <p className="mt-2 text-[14px] leading-5 text-ink-2">Your payments, plus your share of group expenses.</p>
       <div className="mt-5 space-y-0.5 text-[15px] leading-6 text-ink-2">
