@@ -8,7 +8,7 @@ import { AuthShell } from './AuthLayout';
 export function AuthFrame({ children }) {
   return (
     <AuthShell>
-      <main id="main" className="flex w-full flex-col pb-6 lg:mx-auto lg:max-w-[420px] lg:flex-1 lg:justify-center lg:pb-16">
+      <main id="main" className="flex w-full flex-col pb-6 lg:mx-auto lg:max-w-105 lg:flex-1 lg:justify-center lg:pb-16">
         {children}
       </main>
     </AuthShell>
