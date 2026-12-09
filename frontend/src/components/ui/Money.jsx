@@ -38,11 +38,7 @@ export function BalanceInline({ paise, className }) {
   );
 }
 
-/**
- * The big total: a direction line in red or green, then the figure in Martel, ballpoint blue,
- * double-underlined like a total at the bottom of a page.
- * `lead` replaces the direction line's wording when the screen needs its own ("You owe, overall").
- */
+/** Net balance with an explicit direction or a fully settled state. */
 export function BigTotal({ paise, lead, settledText = 'All settled', className, size = 'lg' }) {
   const owe = paise < 0;
   const tone = paise > 0 ? 'text-owed' : owe ? 'text-owe' : 'text-ink-2';
@@ -54,7 +50,6 @@ export function BigTotal({ paise, lead, settledText = 'All settled', className, 
         className={cn(
           'tabular mt-1.5 font-display leading-[1.15] break-words text-accent-text',
           size === 'lg' ? 'text-[44px] min-[380px]:text-[52px]' : 'text-[36px]',
-          paise ? 'double-underline' : '',
         )}
       >
         {paise ? formatINR(paise) : settledText}
