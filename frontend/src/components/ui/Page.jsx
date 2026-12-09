@@ -11,7 +11,7 @@ export function Page({ children, className }) {
 
 export function Content({ children, className }) {
   return (
-    <main id="main" className={cn('mx-auto w-full max-w-2xl flex-1 px-4 pb-10 sm:px-6', className)}>
+    <main id="main" className={cn('mx-auto w-full max-w-[820px] flex-1 px-4 pb-10 sm:px-6', className)}>
       {children}
     </main>
   );
@@ -19,7 +19,7 @@ export function Content({ children, className }) {
 
 /** The page's title, set in Martel like a heading written at the top of a page. */
 export function LargeTitle({ children, className }) {
-  return <h1 className={cn('pt-1 font-display text-[32px] leading-10 text-balance', className)}>{children}</h1>;
+  return <h1 className={cn('pt-1 font-display text-[clamp(30px,3vw,46px)] leading-[1.1] text-balance break-words', className)}>{children}</h1>;
 }
 
 /**
@@ -33,7 +33,7 @@ export function TopBar({ title, back, backLabel = 'Back', left, right, alwaysSho
   const showTitle = alwaysShowTitle || pastTitle;
   return (
     <header className={cn('sticky top-0 z-30 border-b bg-bg pt-[env(safe-area-inset-top)]', scrolled ? 'border-line' : 'border-transparent')}>
-      <div className="mx-auto grid h-14 w-full max-w-2xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-2 sm:px-4">
+      <div className="mx-auto grid h-14 w-full max-w-[820px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-2 sm:px-4">
         <div className="flex min-w-0 items-center">
           {back !== undefined && (
             <button
@@ -71,7 +71,7 @@ export function BottomBar({ children, className, desktop = true }) {
   return (
     <div className={cn('sticky bottom-0 z-20 mt-auto', !desktop && 'lg:hidden')}>
       <div className={cn('border-t border-line bg-bg pt-3 pb-[max(12px,env(safe-area-inset-bottom))]', className)}>
-        <div className="mx-auto w-full max-w-2xl px-4 sm:px-6">{children}</div>
+        <div className="mx-auto w-full max-w-[820px] px-4 sm:px-6">{children}</div>
       </div>
     </div>
   );
