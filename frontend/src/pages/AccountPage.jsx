@@ -60,7 +60,7 @@ export default function AccountPage() {
         </div>
 
         <SectionHeader title="Profile" />
-        <form onSubmit={save} noValidate>
+        <form className="paper-form" onSubmit={save} noValidate>
           <ul className="divide-y divide-line border-y border-line">
             <li className="py-4">
               <p className="text-[15px] font-semibold text-ink">Email</p>
