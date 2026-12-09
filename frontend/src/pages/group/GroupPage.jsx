@@ -89,13 +89,13 @@ function Summary({ g }) {
   const inviteNudgeShown = g.members.length === 1 || g.members.some((m) => !m.joined);
   const lead = b > 0 ? 'You get back in this group' : b < 0 ? 'You owe in this group' : 'Your balance in this group';
   return (
-    <section aria-label="Your balance in this group" className="mt-7">
+    <section aria-label="Your balance in this group" className="receipt-summary group-statement mt-6">
       {/* Settled is words, not a figure: the smaller size keeps it on one line on small phones. */}
       <BigTotal paise={b} lead={lead} settledText="All settled up" size={b ? 'lg' : 'md'} />
       <p className="mt-5 text-[15px] leading-6 text-ink-2">
         Group spent <b className="tabular font-semibold text-ink">{formatINR(g.total_spent_paise)}</b> in total
       </p>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      <div className="group-actions mt-4 flex flex-wrap items-center gap-2">
         {/* On laptops the main action sits here instead of in a bar stretched across the bottom. */}
         {/* When you owe, settling up is the next step, so it becomes the filled button. */}
         {anyoneOwes && b < 0 && (
