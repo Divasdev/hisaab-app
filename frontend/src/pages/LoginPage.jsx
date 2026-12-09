@@ -59,14 +59,9 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout carry={carry}>
       <InviteNote token={inviteTokenFrom(from)} action="login" />
-      <AuthHeading title="Log in">
-        New to Hisaab Karo?{' '}
-        <TextLink to="/signup" state={carry}>
-          Create an account
-        </TextLink>
-      </AuthHeading>
+      <AuthHeading title="Welcome back" />
 
       <form onSubmit={submit} noValidate>
         <div className="space-y-5">
