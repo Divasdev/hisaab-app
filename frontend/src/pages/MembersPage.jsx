@@ -100,7 +100,7 @@ export default function MembersPage() {
   return (
     <Page>
       <TopBar back={`/groups/${groupId}`} backLabel={g?.name || 'Back'} title="Members" />
-      <Content>
+      <Content className="members-page">
         <LargeTitle>Members</LargeTitle>
         <p className="mt-1 text-[16px] leading-snug text-ink-2">{g ? `${g.members.length} ${g.members.length === 1 ? 'person' : 'people'} in ${g.name}` : ' '}</p>
 
@@ -108,51 +108,54 @@ export default function MembersPage() {
           <ListSkeleton rows={4} className="mt-6" />
         ) : (
           <>
-            <section aria-labelledby="people-h">
-              <SectionHeader
-                id="people-h"
-                title="People"
-                action={
-                  <Button variant="secondary" size="sm" icon={<Icon name="userPlus" size={17} />} onClick={() => setEditFor('new')}>
-                    Add person
-                  </Button>
-                }
-              />
-              <List>
-                {g.members.map((m) => (
-                  <Row
-                    key={m.id}
-                    leading={<Avatar user={m} me={m.id === g.my_member_id} />}
-                    title={people.name(m.id)}
-                    subtitle={memberLine(m)}
-                    trailing={
-                      (!m.joined || canOpenMenu(m)) && (
-                        <span className="flex shrink-0 items-center gap-1">
-                          {!m.joined && (
-                            <Button variant="secondary" size="sm" onClick={() => invite(m)}>
-                              Invite
-                            </Button>
-                          )}
-                          {canOpenMenu(m) && (
-                            <IconButton label={`Options for ${m.name}`} onClick={() => setActionFor(m)} className="-mr-2">
-                              <Icon name="more" size={20} />
-                            </IconButton>
-                          )}
-                        </span>
-                      )
-                    }
-                  />
-                ))}
-              </List>
-              <p className="mt-3 max-w-[60ch] px-1 text-[14px] leading-snug text-ink-2">
-                People who haven&apos;t joined can still be in expenses. When they open their invite, they tap their name and see everything.
-              </p>
-            </section>
+            <div className="members-spread">
+              <section aria-labelledby="people-h">
+                <SectionHeader
+                  id="people-h"
+                  title="People"
+                  action={
+                    <Button variant="secondary" size="sm" icon={<Icon name="userPlus" size={17} />} onClick={() => setEditFor('new')}>
+                      Add person
+                    </Button>
+                  }
+                />
+                <List>
+                  {g.members.map((m) => (
+                    <Row
+                      key={m.id}
+                      leading={<Avatar user={m} me={m.id === g.my_member_id} />}
+                      title={people.name(m.id)}
+                      subtitle={memberLine(m)}
+                      trailing={
+                        (!m.joined || canOpenMenu(m)) && (
+                          <span className="flex shrink-0 items-center gap-1">
+                            {!m.joined && (
+                              <Button variant="secondary" size="sm" onClick={() => invite(m)}>
+                                Invite
+                              </Button>
+                            )}
+                            {canOpenMenu(m) && (
+                              <IconButton label={`Options for ${m.name}`} onClick={() => setActionFor(m)} className="-mr-2">
+                                <Icon name="more" size={20} />
+                              </IconButton>
+                            )}
+                          </span>
+                        )
+                      }
+                    />
+                  ))}
+                </List>
+                <p className="mt-3 max-w-[60ch] px-1 text-[14px] leading-snug text-ink-2">
+                  People who haven&apos;t joined can still be in expenses. When they open their invite, they tap their name and see everything.
+                </p>
+              </section>
 
-            <section aria-labelledby="invite-h">
-              <SectionHeader id="invite-h" title="Invite link for everyone" />
-              <InviteCard groupId={g.id} groupName={g.name} isAdmin={isAdmin} />
-            </section>
+              <section aria-labelledby="invite-h">
+                <SectionHeader id="invite-h" title="Invite link for everyone" />
+                <InviteCard groupId={g.id} groupName={g.name} isAdmin={isAdmin} />
+              </section>
+
+            </div>
 
             {isAdmin && <GroupDetails g={g} />}
 
