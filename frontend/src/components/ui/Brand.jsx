@@ -1,16 +1,15 @@
 import { cn } from '../../lib/cn';
 
-/** The mark: a ballpoint-blue square with the rupee sign set in Martel. */
 export function BrandMark({ size = 'md', className }) {
-  const s = { sm: 'size-7 rounded-md text-[17px]', md: 'size-8 rounded-md text-[19px]', lg: 'size-14 rounded-[10px] text-[34px]' }[size];
+  const sizes = { sm: 'h-7', md: 'h-8', lg: 'h-14' };
   return (
-    <span aria-hidden="true" className={cn('grid shrink-0 place-items-center bg-accent pt-1 font-display text-accent-ink', s, className)}>
-      ₹
-    </span>
+    <svg aria-hidden="true" viewBox="0 0 28 36" className={cn('w-auto shrink-0 text-accent', sizes[size], className)}>
+      <path fill="currentColor" d="m1 1 4 3 4-3 5 3 5-3 4 3 4-3v34l-4-3-4 3-5-3-5 3-4-3-4 3z" />
+      <path d="M7 12h14M7 17h14M7 22h8" stroke="var(--accent-ink)" strokeWidth="2" />
+    </svg>
   );
 }
 
-/** "Hisaab Karo" in Martel, the way a name is written at the top of a page. */
 export function Wordmark({ className }) {
-  return <span className={cn('font-display text-[22px] leading-none text-ink', className)}>Hisaab Karo</span>;
+  return <span className={cn('wordmark inline-flex items-center gap-2 font-display text-[22px] leading-none', className)}><BrandMark size="sm" />Hisaab Karo</span>;
 }
