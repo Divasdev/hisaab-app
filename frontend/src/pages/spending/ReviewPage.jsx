@@ -65,11 +65,11 @@ export default function ReviewPage() {
             Nothing needs a look right now.
           </EmptyState>
         ) : (
-          <ul className="mt-7 space-y-10">
+          <ul className="mt-7 space-y-5">
             {queue.map((t) => {
               const q = question(t);
               return (
-                <li key={t.id} aria-label={`${t.merchant}, ${formatINR(t.amount_paise)}`}>
+                <li className="receipt-summary" key={t.id} aria-label={`${t.merchant}, ${formatINR(t.amount_paise)}`}>
                   <div className="flex items-baseline justify-between gap-3">
                     <h2 className="min-w-0 text-[18px] leading-6 font-bold">{q.ask}</h2>
                     <span className="tabular shrink-0 font-display text-[24px] leading-8 text-accent-text">{formatINR(t.amount_paise)}</span>
