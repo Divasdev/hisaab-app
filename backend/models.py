@@ -1,25 +1,49 @@
-from pydantic import BaseModel,Field,EmailStr
+from pydantic import BaseModel,EmailStr
+from sqlmodel import SQLModel,Field
 
-class UserSignUp(BaseModel):
-   username: str=Field(min_length=3,max_length=30)
-   email:EmailStr
+
+#this is shared field
+class UserBase(SQLModel):
+   username: str=Field(min_length=3,max_length=30,unique=True,index=True)
+   email:EmailStr=Field(unique=True,index=True)
+   
+   
+ # this is what the User table stores or in simple words user schema  
+class User(UserBase,table=True):
+   id:int | None=Field(default=None,primary_key=True)
+   hashed_password:str
+   
+# this is what user sends to POST /signup route 
+class UserSignUp(UserBase):
    password:str=Field(min_length=8,max_length=72)
    
-class UserOut(BaseModel):
-   username: str=Field(min_length=3,max_length=30)
+# this is what user sends to POST /login route 
+class UserLogin(SQLModel):
    email:EmailStr
+   password:str 
    
-   
-class ExpenseIn(BaseModel):
-   title: str = Field(min_length=1,max_length=50)
-   amount_paise:int=Field(gt=0)
-   note:str | None=Field(default=None,max_length=200)
-   
-class ExpenseOut(ExpenseIn):
+class UserOut(UserBase):
    id:int
    
    
+   
+   
+   
+   
+   
+   
+  
+  
 
    
+
+   
+
+
+
+
+   
+   
+
    
    

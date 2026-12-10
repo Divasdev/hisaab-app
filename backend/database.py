@@ -1,6 +1,6 @@
 from typing import Annotated
 from fastapi import Depends
-from sqlmodel import Session,SQLModel,create_engine
+from sqlmodel import Session,create_engine
 from pathlib import Path
 APP_DIR = Path(__file__).resolve().parent
 database_url: str = f"sqlite:///{APP_DIR / 'database.db'}"
@@ -23,6 +23,8 @@ def get_session():
       yield session
       
       
+      
+
 SessionDep=Annotated[Session,Depends(get_session)]
 
 
