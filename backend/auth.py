@@ -1,4 +1,10 @@
-from fastapi.security import OAuth2PasswordBearer,OAuth2PasswordRequestForm
+import os 
+from dotenv import load_dotenv
+from datetime import datetime,timedelta,timezone
+import jwt
+from typing import Annotated
+from fastapi import Depends
+from fastapi.security import HTTPBearer,HTTPAuthorizationCredentials
 from pwdlib import PasswordHash
 from fastapi import HTTPException,status,APIRouter
 from sqlmodel import select
@@ -6,10 +12,18 @@ from sqlmodel import select
 from database import SessionDep,engine
 from models import User,UserLogin,UserOut,UserSignUp
 
+
 router=APIRouter(
    prefix="/auth",
    tags=["Authentication"]
 )
+
+load_dotenv()
+SECRET_KEY=os.getenv("SECRET_KEY")
+ALGORITHM="HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES=int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES","60"))
+
+
 
 
 password_hash=PasswordHash.recommended()
@@ -25,6 +39,14 @@ def verify_password(
 ):
    return password_hash.verify(plain_password,hashed_password)
 
+def create_access_token(user_id:int):
+   expire=datetime.now(timezone.utc)+timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+   payload={
+      "sub": str(user_id),
+      "exp":expire,
+   }
+
+   return jwt.encode(payload,SECRET_KEY,algorithm=ALGORITHM)
 
 
 @router.post(
@@ -65,7 +87,7 @@ def login(
    user_in:UserLogin,
    session:SessionDep
 ):
-   email=user_in.email
+   email=user_in.email.lower()
    password=user_in.password
    
    user=session.exec(select(User).where(User.email==email)).first()
@@ -76,10 +98,40 @@ def login(
          detail="Invalid email or password"
       )
       
-   return {"message":f"Welcome back : {user.username}[{user.email}]"}
+   token=create_access_token(user.id)
+   return {"access_token":token,"token_type":"bearer"}
 
 
+bearer_scheme = HTTPBearer()
 
+def get_current_user(
+    credentials: Annotated[HTTPAuthorizationCredentials, Depends(bearer_scheme)],
+    session: SessionDep,
+) -> User:
+    credentials_error = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Could not validate credentials",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    try:
+        payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
+        user_id = payload.get("sub")
+        if user_id is None:
+            raise credentials_error
+    except jwt.InvalidTokenError:          # bad signature, expired, malformed
+        raise credentials_error
+
+    user = session.get(User, int(user_id))
+    if user is None:                       # the user was deleted after the token was made
+        raise credentials_error
+    return user
+
+CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+@router.get("/me",response_model=UserOut)
+def me(current_user:CurrentUser):
+   return current_user
 
 
       
