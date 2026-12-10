@@ -17,6 +17,7 @@ DESIGN.md
 uploads/
 
 # Python
+backend/*.db
 __pycache__/
 *.pyc
 .venv/
