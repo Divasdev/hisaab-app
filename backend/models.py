@@ -4,9 +4,9 @@ from sqlmodel import SQLModel,Field
 
 #this is shared field
 class UserBase(SQLModel):
-   username: str=Field(min_length=3,max_length=30,unique=True,index=True)
+   name: str=Field(min_length=1,max_length=30,index=True)
    email:EmailStr=Field(unique=True,index=True)
-   
+   upi_id:str | None=None
    
  # this is what the User table stores or in simple words user schema  
 class User(UserBase,table=True):
@@ -25,7 +25,10 @@ class UserLogin(SQLModel):
 class UserOut(UserBase):
    id:int
    
-   
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOut
    
    
    
