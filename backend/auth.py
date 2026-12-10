@@ -53,7 +53,7 @@ def create_access_token(user_id:int):
 
 @router.post(
    "/signup",
-   response_model=UserOut,
+   response_model=TokenOut,
    status_code=status.HTTP_201_CREATED)
 def signup(
    user_in:UserSignUp,session:SessionDep
@@ -61,25 +61,31 @@ def signup(
    email=user_in.email.lower()
    
    existing = session.exec(select(User).where(
-        (User.email == email) | (User.username == user_in.username)
+        (User.email == email)
     )).first()
    
    if existing:
       raise HTTPException(
-         status_code=status.HTTP_400_BAD_REQUEST,
-         detail="Email or Username  already registered.Please log in or use a different email. ",
+         status_code=status.HTTP_409_CONFLICT,
+         detail="An account with this email already exists. Try logging in.",
       )
       
    user=User(
       email=email,
       hashed_password=hash_password(user_in.password),
-      username=user_in.username
+      name=user_in.name,
+      upi_id=user_in.upi_id
    )
    session.add(user)
    session.commit()
    session.refresh(user)
    
-   return user
+   token = create_access_token(user.id)
+   return {
+        "access_token": token,
+        "token_type": "bearer",
+        "user": user
+    }
    
 @router.post(
    "/login",
