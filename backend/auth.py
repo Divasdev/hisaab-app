@@ -57,5 +57,32 @@ def signup(
    
    return user
    
+@router.post(
+   "/login",
+   status_code=status.HTTP_200_OK
+)
+def login(
+   user_in:UserLogin,
+   session:SessionDep
+):
+   email=user_in.email
+   password=user_in.password
    
-    
+   user=session.exec(select(User).where(User.email==email)).first()
+   
+   if not user or not verify_password(password,user.hashed_password):
+      raise HTTPException(
+         status_code=status.HTTP_401_UNAUTHORIZED,
+         detail="Invalid email or password"
+      )
+      
+   return {"message":f"Welcome back : {user.username}[{user.email}]"}
+
+
+
+
+
+      
+      
+   
+   
