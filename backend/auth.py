@@ -10,13 +10,15 @@ from fastapi import HTTPException,status,APIRouter
 from sqlmodel import select
 
 from database import SessionDep,engine
-from models import User,UserLogin,UserOut,UserSignUp
+from models import User,UserLogin,UserOut,UserSignUp,TokenOut
 
 
 router=APIRouter(
-   prefix="/auth",
+   prefix="/api/auth",
    tags=["Authentication"]
 )
+
+
 
 load_dotenv()
 SECRET_KEY=os.getenv("SECRET_KEY")
