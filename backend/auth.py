@@ -89,7 +89,8 @@ def signup(
    
 @router.post(
    "/login",
-   status_code=status.HTTP_200_OK
+   status_code=status.HTTP_200_OK,
+   response_model=TokenOut
 )
 def login(
    user_in:UserLogin,
@@ -103,11 +104,11 @@ def login(
    if not user or not verify_password(password,user.hashed_password):
       raise HTTPException(
          status_code=status.HTTP_401_UNAUTHORIZED,
-         detail="Invalid email or password"
+         detail="Wrong email or password."
       )
       
    token=create_access_token(user.id)
-   return {"access_token":token,"token_type":"bearer"}
+   return {"access_token":token,"token_type":"bearer","user":user}
 
 
 bearer_scheme = HTTPBearer()
