@@ -1,10 +1,23 @@
-import { request, fail, me, publicUser, nextId, setToken, clearToken, randomToken } from './client';
+import { request, fail, me, publicUser, nextId, setToken, clearToken, randomToken, linkRealUser } from './client';
+import { http } from './http';
+import { REAL_API } from '../lib/features';
 import { UPI_ID_PATTERN } from '../lib/upi';
+
+// With VITE_API=real (frontend/.env.local) each function below sends a real request to FastAPI and returns
+// exactly what the mock returns, so the screens do not change. Without it, the mock in this file answers.
+
+/** Save the JWT and remember the account, after sign up, log in or a password reset. */
+function loggedIn(data) {
+  setToken(data.access_token);
+  linkRealUser(data.user);
+  return data;
+}
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** POST /api/auth/signup  { name, email, password } -> 201 { access_token, token_type, user } */
 export function signup({ name, email, password }) {
+  if (REAL_API) return http('POST', '/api/auth/signup', { name: name.trim(), email: email.trim(), password }).then(loggedIn);
   return request((s) => {
     name = name.trim();
     email = email.trim().toLowerCase();
@@ -23,6 +36,7 @@ export function signup({ name, email, password }) {
 
 /** POST /api/auth/login  { email, password } -> { access_token, token_type, user } */
 export function login({ email, password }) {
+  if (REAL_API) return http('POST', '/api/auth/login', { email: email.trim(), password }).then(loggedIn);
   return request((s) => {
     const user = s.users.find((u) => u.email === email.trim().toLowerCase());
     if (!user || user.password !== password) fail(401, 'Wrong email or password.');
@@ -41,6 +55,7 @@ const RESET_MINUTES = 30;
  * This browser mock cannot send email, so it returns { demo_link } for the screen to show instead.
  */
 export function forgotPassword({ email }) {
+  if (REAL_API) return http('POST', '/api/auth/forgot', { email: email.trim() }).then(() => ({ demo_link: null }));
   return request((s) => {
     email = email.trim().toLowerCase();
     if (!EMAIL.test(email)) fail(422, 'Enter a valid email address.');
@@ -59,6 +74,7 @@ export function forgotPassword({ email }) {
  * A link works once, for 30 minutes. Using it closes every other open link for the same account.
  */
 export function resetPassword({ token, password }) {
+  if (REAL_API) return http('POST', '/api/auth/reset', { token, password }).then(loggedIn);
   return request((s) => {
     const reset = (s.password_resets || []).find((r) => r.token === token);
     if (!reset) fail(404, 'This reset link does not work. Ask for a new one.');
@@ -77,11 +93,21 @@ export function resetPassword({ token, password }) {
 
 /** GET /api/users/me -> user */
 export function getMe() {
+  if (REAL_API)
+    return http('GET', '/api/users/me').then((user) => {
+      linkRealUser(user);
+      return user;
+    });
   return request((s) => publicUser(me(s)));
 }
 
 /** PATCH /api/users/me  { name?, upi_id? } -> user */
 export function updateMe(changes) {
+  if (REAL_API)
+    return http('PATCH', '/api/users/me', changes).then((user) => {
+      linkRealUser(user);
+      return user;
+    });
   return request((s) => {
     const user = me(s);
     if ('name' in changes) {

@@ -1,6 +1,7 @@
 // Shared pieces for the mock API. Errors look like FastAPI errors: { status, detail }.
 import { db } from '../mock/db';
 import { notifyChange } from './events';
+import { REAL_API } from '../lib/features';
 
 export class ApiError extends Error {
   constructor(status, detail) {
@@ -18,6 +19,7 @@ export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (t) => localStorage.setItem(TOKEN_KEY, t);
 export function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem('hisaab.realUser');
   window.dispatchEvent(new Event('hisaab:logged-out'));
 }
 
@@ -35,8 +37,46 @@ export async function request(handler, { write = false } = {}) {
   return result === undefined ? null : structuredClone(result);
 }
 
+// With VITE_API=real the token is a real JWT, so the mock cannot read a user id from it. Instead, the account
+// FastAPI returned is remembered here, and the mock uses its own user with the same email (made if missing).
+// This goes away once groups and expenses are real.
+const REAL_USER_KEY = 'hisaab.realUser';
+export function linkRealUser(user) {
+  localStorage.setItem(REAL_USER_KEY, JSON.stringify({ name: user.name, email: user.email, upi_id: user.upi_id ?? null }));
+  const mockUser = db.state.users.find((u) => u.email === user.email);
+  if (mockUser) {
+    mockUser.name = user.name;
+    mockUser.upi_id = user.upi_id ?? null;
+    db.save();
+  }
+}
+function mockUserForRealAccount(state) {
+  let real;
+  try {
+    real = JSON.parse(localStorage.getItem(REAL_USER_KEY));
+  } catch {
+    return undefined;
+  }
+  if (!real?.email || !getToken()) return undefined;
+  let user = state.users.find((u) => u.email === real.email);
+  if (!user) {
+    user = { id: nextId(state, 'user'), name: real.name, email: real.email, password: null, upi_id: real.upi_id, created_at: new Date().toISOString() };
+    state.users.push(user);
+    db.save();
+  }
+  return user;
+}
+
 /** The logged-in user's id from the token, or a 401 (the real backend decodes a JWT here). */
 export function me(state) {
+  if (REAL_API) {
+    const user = mockUserForRealAccount(state);
+    if (!user) {
+      clearToken();
+      fail(401, 'Please log in again.');
+    }
+    return user;
+  }
   const token = getToken();
   const id = Number(token?.startsWith('mock.') && token.slice(5));
   const user = state.users.find((u) => u.id === id);
