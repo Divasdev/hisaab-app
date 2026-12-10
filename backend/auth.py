@@ -29,24 +29,25 @@ def verify_password(
 
 @router.post(
    "/signup",
-   response_model=UserOut,)
+   response_model=UserOut,
+   status_code=status.HTTP_201_CREATED)
 def signup(
    user_in:UserSignUp,session:SessionDep
 ):
    email=user_in.email.lower()
    
    existing = session.exec(select(User).where(
-        (User.email == user_in.email) | (User.username == user_in.username)
+        (User.email == email) | (User.username == user_in.username)
     )).first()
    
    if existing:
-      raiseHTTPException(
-         status=status.HTTP_400_BAD_REQUEST,
-         detail="Email already registered.Please log in or use a different email",
+      raise HTTPException(
+         status_code=status.HTTP_400_BAD_REQUEST,
+         detail="Email or Username  already registered.Please log in or use a different email. ",
       )
       
    user=User(
-      email=user_in.email,
+      email=email,
       hashed_password=hash_password(user_in.password),
       username=user_in.username
    )
