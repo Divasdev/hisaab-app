@@ -119,7 +119,7 @@ def get_current_user(
 ) -> User:
     credentials_error = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate credentials",
+        detail= "Please log in again.",
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
@@ -133,12 +133,21 @@ def get_current_user(
     user = session.get(User, int(user_id))
     if user is None:                       # the user was deleted after the token was made
         raise credentials_error
-    return user
+
+
+    return user 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
-@router.get("/me",response_model=UserOut)
+# A second router: "who am I" belongs under /api/users, not /api/auth (see the API contract).
+users_router = APIRouter(
+   prefix="/api/users",
+   tags=["Users"]
+)
+
+
+@users_router.get("/me",response_model=UserOut)
 def me(current_user:CurrentUser):
    return current_user
 
