@@ -230,10 +230,17 @@ function SettleSheet({ payment, group, people, me, onClose, onPaid, onUndo }) {
   const iGet = p.to_member_id === people.meId;
   const amount = parseToPaise(amountText);
   const tooMuch = amount > p.amount_paise;
+  const valid = amount > 0 && !tooMuch;
+  const partial = valid && amount < p.amount_paise;
+  const canPay = valid && !busy && stage !== 'waiting';
   const mobile = canOpenUpi();
+  let paymentHint = 'Change the amount for a partial payment.';
+  if (!amount) paymentHint = 'Enter an amount above ₹0.';
+  if (tooMuch) paymentHint = `Only ${formatINR(p.amount_paise)} is due.`;
+  if (partial) paymentHint = `${formatINR(p.amount_paise - amount)} will remain on this payment.`;
 
   async function markPaid(method) {
-    if (!amount) return;
+    if (!canPay) return;
     setBusy(true);
     try {
       const created = await api.createSettlement(group.id, { from_member_id: p.from_member_id, to_member_id: p.to_member_id, amount_paise: amount, method });
@@ -258,6 +265,7 @@ function SettleSheet({ payment, group, people, me, onClose, onPaid, onUndo }) {
   }
 
   function openUpi() {
+    if (!canPay) return;
     setStage('waiting');
     window.location.href = upiLink({ upiId: to.upi_id, name: to.name, amountPaise: amount, note: `Hisaab Karo ${group.name}` });
   }
@@ -301,30 +309,51 @@ function SettleSheet({ payment, group, people, me, onClose, onPaid, onUndo }) {
                 inputMode="decimal"
                 value={amountText}
                 onChange={(e) => setAmountText(formatAmountInput(e.target.value))}
-                aria-label="Amount to pay"
+                aria-label={iGet ? 'Amount received' : 'Amount to pay'}
+                aria-invalid={!valid}
+                aria-describedby="payment-hint"
+                disabled={busy || stage === 'waiting'}
                 style={{ width: `calc(${amountWidth(amountText)} + 0.2ch)` }}
                 className="tabular max-w-[70vw] rounded-lg bg-transparent text-center font-display text-[40px] leading-[1.25] caret-accent outline-none focus-visible:bg-sunken focus-visible:outline-none"
               />
             </span>
           </label>
-          <p className={cn('mt-1 text-center text-[14px]', tooMuch ? 'font-medium text-owe' : 'text-ink-2')}>
-            {tooMuch ? `That is more than the ${formatINR(p.amount_paise)} owed.` : 'You can change it to pay part of it.'}
-          </p>
+          <div className="mt-1 flex min-h-11 flex-wrap items-center justify-center gap-x-3 text-center text-[14px]">
+            <p id="payment-hint" role="status" className={valid ? 'text-ink-2' : 'font-medium text-owe'}>
+              {paymentHint}
+            </p>
+            {amount !== p.amount_paise && (
+              <button
+                type="button"
+                disabled={busy || stage === 'waiting'}
+                className="min-h-11 font-semibold text-accent-text underline underline-offset-4"
+                onClick={() => setAmountText(formatAmountInput(paiseToInput(p.amount_paise)))}
+              >
+                Use full amount
+              </button>
+            )}
+          </div>
 
-          <div className="mt-6 grid gap-2">
+          <div className="mt-3 grid gap-2">
             {iPay && to.upi_id && mobile && (
               <>
-                <Button size="lg" full disabled={!amount} onClick={openUpi} icon={<Icon name="smartphone" size={20} />}>
-                  Pay {to.name.split(' ')[0]} {formatINR(amount)} via UPI
+                <Button size="lg" full disabled={!canPay} loading={stage === 'waiting'} onClick={openUpi} icon={<Icon name="smartphone" size={20} />}>
+                  {valid ? `Pay ${to.name.split(' ')[0]} ${formatINR(amount)} via UPI` : 'Pay via UPI'}
                 </Button>
                 <p className="pb-1 text-center text-[14px] text-ink-2">Opens GPay, PhonePe, Paytm or any UPI app.</p>
               </>
             )}
             {iPay && to.upi_id && !mobile && (
               <>
-                <UpiBox upiId={to.upi_id} amountPaise={tooMuch ? 0 : amount} link={upiLink({ upiId: to.upi_id, name: to.name, amountPaise: amount, note: `Hisaab Karo ${group.name}` })} />
-                <Button size="lg" full loading={busy} disabled={!amount} onClick={() => markPaid('upi')}>
-                  I&apos;ve paid, mark as paid
+                {valid && (
+                  <UpiBox
+                    upiId={to.upi_id}
+                    amountPaise={amount}
+                    link={upiLink({ upiId: to.upi_id, name: to.name, amountPaise: amount, note: `Hisaab Karo ${group.name}` })}
+                  />
+                )}
+                <Button size="lg" full loading={busy} disabled={!canPay} onClick={() => markPaid('upi')}>
+                  {valid ? `I’ve paid ${formatINR(amount)} via UPI` : 'Mark as paid via UPI'}
                 </Button>
               </>
             )}
@@ -337,16 +366,16 @@ function SettleSheet({ payment, group, people, me, onClose, onPaid, onUndo }) {
             )}
             {iGet && (
               <>
-                <Button size="lg" full loading={busy} disabled={!amount} onClick={() => markPaid('cash')} icon={<Icon name="check" size={20} strokeWidth={2.4} />}>
+                <Button size="lg" full loading={busy} disabled={!canPay} onClick={() => markPaid('cash')} icon={<Icon name="check" size={20} strokeWidth={2.4} />}>
                   Mark as received
                 </Button>
-                <Button variant="secondary" size="lg" full onClick={remind}>
-                  Remind {from.name.split(' ')[0]}
+                <Button variant="secondary" size="lg" full disabled={busy} onClick={remind}>
+                  Remind {from.name.split(' ')[0]} about {formatINR(p.amount_paise)}
                 </Button>
               </>
             )}
             {!iGet && (
-              <Button variant={iPay && to.upi_id ? 'ghost' : 'primary'} size="lg" full disabled={!amount || busy} onClick={() => markPaid('cash')}>
+              <Button variant={iPay && to.upi_id ? 'ghost' : 'primary'} size="lg" full disabled={!canPay} onClick={() => markPaid('cash')}>
                 {iPay ? 'Paid in cash or another way' : 'Mark as paid'}
               </Button>
             )}
@@ -370,14 +399,13 @@ function PersonBadge({ user, label, me }) {
 function UpiBox({ upiId, link, amountPaise }) {
   const toast = useToast();
   return (
-    <div className="mb-2 flex flex-wrap items-center gap-x-5 gap-y-4 border-y border-line py-4">
-      {amountPaise > 0 && <UpiQr link={link} size={148} />}
-      <div className="min-w-[180px] flex-1">
-        <p className="text-[16px] leading-snug font-semibold">{amountPaise > 0 ? 'Scan with any UPI app on your phone' : 'Type an amount to get a QR code'}</p>
-        <p className="mt-1 text-[14px] leading-snug text-ink-2">GPay, PhonePe and Paytm all work. The name and {amountPaise > 0 ? formatINR(amountPaise) : 'the amount'} are already filled in.</p>
-        <p className="mt-3 text-[14px] text-ink-2">Or pay to this UPI ID</p>
+    <div className="mb-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 border-y border-line py-4">
+      <UpiQr link={link} size={148} />
+      <div className="min-w-0 flex-[1_1_205px]">
+        <p className="text-[16px] leading-snug font-semibold">Scan to pay {formatINR(amountPaise)}</p>
+        <p className="mt-1 text-[14px] leading-snug text-ink-2">Use any UPI app or copy the UPI ID.</p>
         <div className="mt-0.5 flex items-center gap-2">
-          <p className="min-w-0 flex-1 truncate text-[16px] font-semibold">{upiId}</p>
+          <p className="min-w-0 flex-1 break-all text-[16px] font-semibold">{upiId}</p>
           <Button variant="secondary" size="sm" icon={<Icon name="copy" size={16} />} onClick={async () => (await copyText(upiId)) && toast('UPI ID copied', { icon: 'copy' })}>
             Copy
           </Button>
