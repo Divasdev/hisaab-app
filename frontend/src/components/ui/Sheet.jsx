@@ -103,7 +103,7 @@ export function Sheet({ open, onClose, title, description, children, footer, cla
         if (!nodes.length) return;
         const first = nodes[0];
         const last = nodes[nodes.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) {
           e.preventDefault();
           last.focus();
         } else if (!e.shiftKey && document.activeElement === last) {
@@ -162,7 +162,7 @@ export function Sheet({ open, onClose, title, description, children, footer, cla
   if (!mounted) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50">
+    <div className={cn('fixed inset-0 z-50', !open && 'pointer-events-none')} inert={!open}>
       <div ref={scrim} aria-hidden="true" className="absolute inset-0 bg-[var(--scrim)] opacity-0" onClick={() => onCloseRef.current?.()} />
       <div
         ref={panel}
