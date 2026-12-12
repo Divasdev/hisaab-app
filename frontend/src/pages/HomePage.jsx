@@ -19,7 +19,6 @@ import { Wordmark } from '../components/ui/Brand';
 import { Button } from '../components/ui/Button';
 import { Card, List, Row, SectionHeader } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
-import { BigTotal } from '../components/ui/Money';
 import { BottomBar, Content, LargeTitle, Page, TopBar } from '../components/ui/Page';
 import { Sheet } from '../components/ui/Sheet';
 import { ListSkeleton, Skeleton } from '../components/ui/Skeleton';
@@ -30,7 +29,8 @@ export default function HomePage() {
   const navigate = useNavigate();
   // One GraphQL query gives this screen everything it shows.
   const home = useApi(() => gql(HOME_SCREEN), []);
-  const [picking, setPicking] = useState(false);
+  const [picker, setPicker] = useState({ open: false, mode: 'add' });
+  const openPicker = (mode) => setPicker({ open: true, mode });
   const list = home.data?.groups;
   const none = list && list.length === 0;
 
@@ -38,13 +38,25 @@ export default function HomePage() {
   function addExpense() {
     if (!list?.length) return navigate('/groups/new');
     if (list.length === 1) return navigate(`/groups/${list[0].id}/add`);
-    setPicking(true);
+    openPicker('add');
+  }
+
+  if (home.error && !list) {
+    return (
+      <Page>
+        <Content>
+          <MainTabs />
+          <EmptyState title="Couldn’t load your groups" action={<Button onClick={home.reload}>Try again</Button>}>
+            {home.error.detail || home.error.message}
+          </EmptyState>
+        </Content>
+      </Page>
+    );
   }
 
   return (
-    <Page>
+    <Page className="home-page">
       <TopBar
-        title="Your hisaab"
         left={
           <Link to="/" className="rounded-md px-2 pt-1 lg:hidden">
             <Wordmark />
@@ -61,9 +73,8 @@ export default function HomePage() {
       />
       <Content className="overview-page">
         <MainTabs />
-        <p className="pt-2 text-[16px] text-ink-2 max-lg:pt-5">Hi, {user?.name.split(' ')[0]}</p>
-        <div className="flex items-end justify-between gap-4">
-          <LargeTitle>Your hisaab</LargeTitle>
+        <div className="overview-title flex items-center justify-between gap-4">
+          <LargeTitle>Your <em>hisaab</em></LargeTitle>
           {!none && (
             <Button className="mb-1 max-lg:hidden" icon={<Icon name="plus" size={16} />} onClick={addExpense} disabled={!list}>
               Add expense
@@ -71,7 +82,7 @@ export default function HomePage() {
           )}
         </div>
 
-        {!none && <Overall data={home.data?.my_balance} />}
+        {!none && <Overall data={home.data?.my_balance} groups={list} onPick={openPicker} />}
         <PendingInvites invites={home.data?.my_invites} />
 
         {none ? (
@@ -115,7 +126,7 @@ export default function HomePage() {
                 id="groups-h"
                 title="Groups"
                 action={
-                  <Button variant="secondary" size="sm" to="/groups/new" icon={<Icon name="plus" size={15} />}>
+                  <Button className="lg:hidden" variant="secondary" size="sm" to="/groups/new" icon={<Icon name="plus" size={15} />}>
                     New group
                   </Button>
                 }
@@ -134,12 +145,14 @@ export default function HomePage() {
               <SectionHeader id="recent-h" title="Recent activity" />
               {!home.data ? (
                 <ListSkeleton rows={5} />
-              ) : (
+              ) : home.data.recent_activity.length ? (
                 <List>
                   {home.data.recent_activity.map((a) => (
                     <ActivityItem key={a.id} item={a} meId={user.id} showGroup />
                   ))}
                 </List>
+              ) : (
+                <p className="text-ink-2">New expenses and payments will appear here.</p>
               )}
             </section>
           </div>
@@ -155,13 +168,7 @@ export default function HomePage() {
         </BottomBar>
       )}
 
-      <Sheet open={picking} onClose={() => setPicking(false)} title="Add an expense to…" description="Pick the group it belongs to.">
-        <List>
-          {list?.map((g) => (
-            <GroupRow key={g.id} group={g} onClick={() => navigate(`/groups/${g.id}/add`)} />
-          ))}
-        </List>
-      </Sheet>
+      <GroupPicker {...picker} groups={list || []} onClose={() => setPicker({ ...picker, open: false })} />
     </Page>
   );
 }
@@ -214,16 +221,16 @@ function PendingInvites({ invites }) {
   }
 
   return (
-    <section aria-label="Invites" className="mt-8 space-y-3">
+    <section aria-label="Invites" className="mt-5 space-y-3">
       {invites.map((inv) => (
         <Card key={inv.member_id} className="invitation-strip">
-          <div>
+          <div className="min-w-0 break-words">
             <p className="text-[16px] leading-snug">
-            <b className="font-semibold">{inv.added_by.name.split(' ')[0]}</b> added you to <b className="font-semibold">{inv.group.name}</b>
-          </p>
-          <p className="mt-0.5 text-[14px] text-ink-2">
-            as “{inv.name}” · {inv.group.member_count} people
-          </p>
+              <b className="font-semibold">{inv.added_by.name.split(' ')[0]}</b> added you to <b className="font-semibold">{inv.group.name}</b>
+            </p>
+            <p className="mt-0.5 text-[14px] text-ink-2">
+              as “{inv.name}” · {inv.group.member_count} people
+            </p>
           </div>
           <div className="invite-actions">
             <Button size="sm" loading={busy === `${inv.member_id}-true`} disabled={Boolean(busy)} onClick={() => answer(inv, true)}>
@@ -239,26 +246,74 @@ function PendingInvites({ invites }) {
   );
 }
 
-/** What you owe or get back across every group, written like the total at the bottom of a page. */
-function Overall({ data }) {
+function GroupPicker({ open, mode, groups, onClose }) {
+  const adding = mode === 'add';
+  const paying = mode === 'pay';
+  const visible = adding ? groups : groups.filter((g) => paying ? g.my_balance_paise < 0 : g.my_balance_paise > 0);
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={adding ? 'Add an expense to…' : paying ? 'Groups you owe' : 'Money coming back'}
+      description={adding ? 'Pick the group it belongs to.' : paying ? 'Choose a group to see who to pay.' : 'Choose a group to see who owes you.'}
+    >
+      <List>
+        {visible.map((g) => (
+          <GroupRow key={g.id} group={g} to={`/groups/${g.id}/${adding ? 'add' : 'settle'}`} />
+        ))}
+      </List>
+    </Sheet>
+  );
+}
+
+/** The net figure is for comparison. Each direction has its own set of payments. */
+function Overall({ data, groups, onPick }) {
   if (!data) {
+    return <Skeleton className="mt-5 h-40 w-full" />;
+  }
+  if (!data.i_owe_paise && !data.owed_to_me_paise) {
+    if (!groups.some((g) => g.total_spent_paise)) return null;
     return (
-      <div className="mt-7 space-y-3" aria-busy="true">
-        <Skeleton className="h-4 w-32" />
-        <Skeleton className="h-12 w-60" />
-        <Skeleton className="h-4 w-52" />
-      </div>
+      <section aria-label="Overall balance" className="settled-statement">
+        <Icon name="check" size={24} />
+        <h2>You’re all settled up</h2>
+      </section>
     );
   }
-  const net = data.net_paise;
-  const lead = net > 0 ? 'You get back, overall' : net < 0 ? 'You owe, overall' : 'Overall';
+
+  const signedNet = data.net_paise < 0 ? '−' : data.net_paise > 0 ? '+' : '';
+  const owed = formatINR(data.i_owe_paise);
+  const incoming = formatINR(data.owed_to_me_paise);
+  const longest = Math.max(owed.length, incoming.length);
   return (
     <section aria-label="Overall balance" className="overall-statement">
-      <BigTotal paise={net} lead={lead} settledText={data.i_owe_paise ? '₹0 net' : 'All settled up'} />
-      <dl className="statement-breakdown">
-        <div><dt>To pay <small>{data.groups_owe} {data.groups_owe === 1 ? 'group' : 'groups'}</small></dt><dd>{formatINR(data.i_owe_paise)}</dd></div>
-        <div><dt>To get back <small>{data.groups_owed} {data.groups_owed === 1 ? 'group' : 'groups'}</small></dt><dd>{formatINR(data.owed_to_me_paise)}</dd></div>
-      </dl>
+      <div className="balance-sides" style={{ '--digits': longest }} data-long={longest > 12}>
+        <BalanceSide label="You owe" amount={owed} count={data.groups_owe} onClick={() => onPick('pay')} />
+        <BalanceSide label="You get back" amount={incoming} count={data.groups_owed} onClick={() => onPick('receive')} />
+      </div>
+      <div className="net-line">
+        <span>Net balance</span>
+        <strong className="tabular">{signedNet}{formatINR(data.net_paise)}</strong>
+      </div>
     </section>
+  );
+}
+
+function BalanceSide({ label, amount, count, onClick }) {
+  return (
+    <button
+      type="button"
+      className="balance-side"
+      disabled={!count}
+      onClick={onClick}
+      aria-haspopup={count ? 'dialog' : undefined}
+    >
+      <span className="balance-label">{label}</span>
+      <strong className="tabular">{amount}</strong>
+      <span className="balance-link">
+        {count ? `${count} ${count === 1 ? 'group' : 'groups'}` : 'All clear'}
+        {count > 0 && <Icon name="chevronRight" size={13} />}
+      </span>
+    </button>
   );
 }
