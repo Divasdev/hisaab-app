@@ -1,19 +1,16 @@
 import { useMemo } from 'react';
-import { useParams, useSearchParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { gql } from '../../api';
 import { GROUP_SCREEN } from '../../api/queries';
 import { useApi } from '../../hooks/useApi';
 import { useTitle } from '../../hooks/useTitle';
 import { useAuth } from '../../context/AuthContext';
 import { kindById } from '../../lib/categories';
-import { cn } from '../../lib/cn';
 import { formatINR } from '../../lib/money';
 import { listNames, peopleOf } from '../../lib/people';
 import { Icon } from '../../components/Icon';
 import { InviteCard } from '../../components/InviteCard';
 import { Button } from '../../components/ui/Button';
-import { Card } from '../../components/ui/Card';
-import { BigTotal } from '../../components/ui/Money';
 import { BottomBar, Content, ErrorPage, LargeTitle, Page, TopBar } from '../../components/ui/Page';
 import { Segmented } from '../../components/ui/Segmented';
 import { Skeleton } from '../../components/ui/Skeleton';
@@ -51,16 +48,20 @@ export default function GroupPage() {
         ) : (
           <>
             <LargeTitle>{g.name}</LargeTitle>
-            <p className="mt-1 text-[16px] leading-[22px] text-ink-2">
-              {kind.label} · {g.members.length} {g.members.length === 1 ? 'member' : 'members'}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 text-[15px] text-ink-2">
+              <span>{kind.label} · {g.members.length} {g.members.length === 1 ? 'member' : 'members'}</span>
+              <Link to={`/groups/${g.id}/members`} className="inline-flex min-h-11 items-center gap-2 font-semibold text-accent-text hover:underline">
+                <Icon name="userPlus" size={17} />
+                Members and invite
+              </Link>
+            </div>
             <Summary g={g} />
             <JoinNudge g={g} />
           </>
         )}
 
         <Segmented
-          className="mt-8"
+          className="mt-3 sm:mt-5"
           label="Group sections"
           idPrefix="group"
           options={TABS}
@@ -82,42 +83,46 @@ export default function GroupPage() {
   );
 }
 
-/** Your balance in this group, written as the total at the bottom of the page, with the group's actions under it. */
 function Summary({ g }) {
   const b = g.my_balance_paise;
   const anyoneOwes = g.members.some((m) => m.balance_paise !== 0);
-  const inviteNudgeShown = g.members.length === 1 || g.members.some((m) => !m.joined);
-  const lead = b > 0 ? 'You get back in this group' : b < 0 ? 'You owe in this group' : 'Your balance in this group';
+  const hasActivity = g.expenses.length > 0 || g.settlements.length > 0;
   return (
-    <section aria-label="Your balance in this group" className="receipt-summary group-statement mt-6">
-      {/* Settled is words, not a figure: the smaller size keeps it on one line on small phones. */}
-      <BigTotal paise={b} lead={lead} settledText="All settled up" size={b ? 'lg' : 'md'} />
-      <p className="mt-5 text-[15px] leading-6 text-ink-2">
-        Group spent <b className="tabular font-semibold text-ink">{formatINR(g.total_spent_paise)}</b> in total
-      </p>
-      <div className="group-actions mt-4 flex flex-wrap items-center gap-2">
-        {/* On laptops the main action sits here instead of in a bar stretched across the bottom. */}
-        {/* When you owe, settling up is the next step, so it becomes the filled button. */}
-        {anyoneOwes && b < 0 && (
-          <Button size="sm" to={`/groups/${g.id}/settle`}>
-            Settle up
-          </Button>
-        )}
-        <Button variant={b < 0 ? 'secondary' : 'primary'} size="sm" to={`/groups/${g.id}/add`} icon={<Icon name="plus" size={15} />} className="max-lg:hidden">
+    <>
+      {hasActivity && (
+        <section aria-label="Your balance in this group" className="receipt-summary group-statement">
+          <div className="group-figures">
+            {b ? (
+              <div className={b < 0 ? 'text-owe' : 'text-owed'}>
+                <p>{b < 0 ? 'You owe' : 'You get back'}</p>
+                <strong className="tabular">{formatINR(b)}</strong>
+              </div>
+            ) : (
+              <p className="settled-label">{anyoneOwes ? 'You’re settled' : 'All settled up'}</p>
+            )}
+            <div>
+              <p>Group spent</p>
+              <strong className="tabular">{formatINR(g.total_spent_paise)}</strong>
+            </div>
+          </div>
+          <div className={anyoneOwes ? 'group-actions' : 'max-lg:hidden'}>
+            {anyoneOwes && (
+              <Button size="sm" variant={b < 0 ? 'primary' : 'secondary'} to={`/groups/${g.id}/settle`}>
+                {b > 0 ? 'See who owes you' : 'Settle up'}
+              </Button>
+            )}
+            <Button variant={b < 0 ? 'secondary' : 'primary'} size="sm" to={`/groups/${g.id}/add`} icon={<Icon name="plus" size={15} />} className="max-lg:hidden">
+              Add expense
+            </Button>
+          </div>
+        </section>
+      )}
+      {!hasActivity && (
+        <Button size="md" to={`/groups/${g.id}/add`} icon={<Icon name="plus" size={16} />} className="mt-3 max-lg:hidden">
           Add expense
         </Button>
-        {anyoneOwes && b >= 0 && (
-          <Button variant="secondary" size="sm" to={`/groups/${g.id}/settle`}>
-            Settle up
-          </Button>
-        )}
-        {!inviteNudgeShown && (
-          <Button variant="quiet" size="sm" to={`/groups/${g.id}/members`} className={cn(!anyoneOwes && '-ml-3.5 lg:ml-0')}>
-            Members and invite
-          </Button>
-        )}
-      </div>
-    </section>
+      )}
+    </>
   );
 }
 
@@ -137,15 +142,9 @@ function JoinNudge({ g }) {
   }
   if (!waiting.length) return null;
   return (
-    <Card className="mt-6">
-      <p className="text-[16px] leading-snug font-semibold">
-        {listNames(waiting)} {waiting.length === 1 ? "hasn't" : "haven't"} joined yet
-      </p>
-      <p className="mt-1 text-[15px] leading-snug text-ink-2">You can already split with them. Invite them so they see it too.</p>
-      <Button variant="secondary" size="sm" to={`/groups/${g.id}/members`} className="mt-3.5">
-        Invite
-      </Button>
-    </Card>
+    <p className="mt-3 text-[14px] leading-5 text-ink-2">
+      {listNames(waiting)} {waiting.length === 1 ? "hasn't" : "haven't"} joined yet. You can already split with them.
+    </p>
   );
 }
 
