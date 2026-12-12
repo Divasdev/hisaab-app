@@ -1,4 +1,6 @@
+import { Link } from 'react-router';
 import { formatINR } from '../lib/money';
+import { Icon } from './Icon';
 import { timeAgo } from '../lib/dates';
 
 /**
@@ -40,13 +42,22 @@ export function describeActivity(a, meUserId) {
 
 /** One line of the feed: the sentence, then where and when in a quieter line under it. */
 export function ActivityItem({ item, meId, showGroup }) {
-  return (
-    <li className="activity-line">
+  const content = (
+    <div className="min-w-0 flex-1 break-words">
       <p className="text-[16px] leading-6 text-ink">{describeActivity(item, meId)}</p>
       <p className="mt-0.5 text-[14px] leading-5 text-ink-2">
         {showGroup && item.group ? `${item.group.name} · ` : ''}
         {timeAgo(item.created_at)}
       </p>
+    </div>
+  );
+  if (!showGroup || !item.group) return <li className="activity-line">{content}</li>;
+  return (
+    <li>
+      <Link to={`/groups/${item.group.id}?tab=activity`} className="activity-line flex items-center gap-2 hover:bg-surface-2 active:bg-sunken">
+        {content}
+        <Icon name="chevronRight" size={15} className="shrink-0 text-ink-3" />
+      </Link>
     </li>
   );
 }
