@@ -111,6 +111,7 @@ function ExpenseForm({ group, existing, payment }) {
   const [sheet, setSheet] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const descriptionRef = useRef(null);
 
   const amount = parseToPaise(amountText);
   const cat = categoryById(categoryPicked ? category : guessCategory(description));
@@ -126,6 +127,7 @@ function ExpenseForm({ group, existing, payment }) {
     [amount, splitRows, splitType],
   );
   const shareOf = Object.fromEntries(preview.map((p) => [p.member_id, p.amount_paise]));
+  const myShare = shareOf[meId] || 0;
   const exactSum = splitRows.reduce((t, r) => t + (r.amount_paise || 0), 0);
   const totalShares = Object.values(shares).reduce((t, s) => t + (s || 0), 0);
   const participants = members.filter((m) => splitRows.some((r) => r.member_id === m.id));
@@ -185,7 +187,8 @@ function ExpenseForm({ group, existing, payment }) {
       } else {
         const created = await api.createExpense(group.id, body);
         tick();
-        const each = splitType === 'equal' && preview.length > 1 ? ` · ${formatINR(preview[preview.length - 1].amount_paise)} each` : '';
+        const uniform = preview.every((row) => row.amount_paise === preview[0].amount_paise);
+        const each = splitType === 'equal' && preview.length > 1 && uniform ? ` · ${formatINR(preview[0].amount_paise)} each` : '';
         toast(`“${created.description}” added${each}`, { action: { label: 'Undo', onClick: () => api.deleteExpense(created.id) } });
         navigate(`/groups/${group.id}`, { replace: true });
       }
@@ -200,7 +203,6 @@ function ExpenseForm({ group, existing, payment }) {
   const len = amountText.length;
   const amountSize = len > 13 ? 'text-[30px]' : len > 10 ? 'text-[36px]' : len > 7 ? 'text-[44px]' : 'text-[52px]';
   const exactOff = splitType === 'exact' && amount > 0 && exactSum !== amount;
-  const guessed = !categoryPicked && Boolean(description.trim());
 
   return (
     <Page>
@@ -215,15 +217,14 @@ function ExpenseForm({ group, existing, payment }) {
       />
       <Content className="expense-workspace">
         <form id="expense-form" className="paper-form" onSubmit={save} noValidate>
-          <p className="pt-2 text-[16px] text-ink-2">{group.name}</p>
+          <p className="break-words text-[16px] font-semibold">{group.name}</p>
           {payment && (
             <p className="mt-3 border-y border-line py-3 text-[15px] leading-snug text-ink-2">
               From your payment to <b className="font-semibold text-ink">{payment.merchant}</b>. Once split, your spending counts only your share.
             </p>
           )}
 
-          {/* Amount: the biggest thing on the screen, written in ballpoint blue on a line. The number keypad opens straight away. */}
-          <div className="mt-5">
+          <div className="mt-4">
             <label htmlFor="amount" className="block text-[15px] font-semibold text-ink">
               Amount<span className="sr-only"> in rupees</span>
             </label>
@@ -239,6 +240,13 @@ function ExpenseForm({ group, existing, payment }) {
               <input
                 id="amount"
                 inputMode="decimal"
+                enterKeyHint="next"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    descriptionRef.current?.focus();
+                  }
+                }}
                 autoComplete="off"
                 autoFocus={!editing && !payment}
                 placeholder="0"
@@ -250,10 +258,10 @@ function ExpenseForm({ group, existing, payment }) {
           </div>
 
           <TextField
-            className="mt-6"
+            ref={descriptionRef}
+            className="mt-4"
             label="Description"
-            placeholder="What was it for?"
-            hint="For example: Wi-Fi recharge, dinner, cab to the station"
+            placeholder="Dinner, Wi-Fi, cab…"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             maxLength={60}
@@ -262,7 +270,7 @@ function ExpenseForm({ group, existing, payment }) {
           />
 
           {/* Who paid and how it is split, written out as two lines. Each opens its own sheet. */}
-          <List className="mt-8">
+          <List className="mt-5">
             <Row
               onClick={() => setSheet('payer')}
               aria-label={`Paid by ${people.name(paidBy)}. Change`}
@@ -288,39 +296,25 @@ function ExpenseForm({ group, existing, payment }) {
             />
           </List>
 
-          {/* Category: guessed from the description, shown as words. Tapping one fixes it. */}
-          <div className="mt-6" role="group" aria-labelledby="category-label">
-            <p id="category-label" className="text-[15px] font-semibold text-ink">
-              Category
-              {guessed && <span className="font-normal text-ink-2"> · guessed, tap to change</span>}
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {CATEGORIES.map((c) => {
-                // Nothing is shown as chosen until the description suggests a category or the person taps one.
-                // (If they never do, the expense is still saved as "Other".)
-                const on = cat.id === c.id && (categoryPicked || cat.id !== 'other');
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => {
-                      setCategory(c.id);
-                      setCategoryPicked(true);
-                    }}
-                    className={cn(
-                      'h-11 rounded-lg border-[1.5px] px-3 pt-0.5 text-[15px] font-semibold',
-                      on ? 'border-accent bg-accent text-accent-ink' : 'border-line-strong bg-surface text-ink hover:bg-surface-2 active:bg-sunken',
-                    )}
-                  >
-                    {c.label}
-                  </button>
-                );
-              })}
-            </div>
+          <div className="expense-details mt-5">
+            <label className="block min-w-0 space-y-1.5">
+              <span className="block text-[15px] font-semibold">Category</span>
+              <span className="relative block">
+                <select
+                  className={cn(inputClass, 'cursor-pointer appearance-none pr-8')}
+                  value={cat.id}
+                  onChange={(e) => {
+                    setCategory(e.target.value);
+                    setCategoryPicked(true);
+                  }}
+                >
+                  {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+                </select>
+                <Icon name="chevronDown" size={15} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink-2" />
+              </span>
+            </label>
+            <DateField value={date} onChange={setDate} />
           </div>
-
-          <DateField className="mt-7" value={date} onChange={setDate} />
 
           {noteOpen ? (
             <TextField
@@ -351,7 +345,7 @@ function ExpenseForm({ group, existing, payment }) {
           {preview.length ? (
             <dl className="mt-4">
               {preview.map((row) => (
-                <div key={row.member_id} className="flex justify-between gap-3 border-t border-line py-2">
+                <div key={row.member_id} className={cn('flex justify-between gap-3 border-t border-line py-2', row.member_id === meId && 'font-bold')}>
                   <dt className="min-w-0 break-words">{people.name(row.member_id)}</dt>
                   <dd className="shrink-0 tabular">{formatINR(row.amount_paise, { exact: true })}</dd>
                 </div>
@@ -364,11 +358,18 @@ function ExpenseForm({ group, existing, payment }) {
       </Content>
 
       <BottomBar>
-        {problem && (
-          <p role="status" aria-live="polite" className={cn('truncate pb-2 text-center text-[15px]', exactOff ? 'font-semibold text-owe' : 'text-ink-2')}>
-            {problem}
-          </p>
-        )}
+        <div role="status" className={cn('tabular flex flex-wrap justify-center gap-x-4 pb-2 text-[15px]', exactOff ? 'font-semibold text-owe' : 'text-ink-2')}>
+          {problem || (paidBy === meId ? (
+            <>
+              <span>Your share <b className="text-ink">{formatINR(myShare)}</b></span>
+              {amount > myShare && (
+                <span className="text-owed">You get back <b>{formatINR(amount - myShare)}</b></span>
+              )}
+            </>
+          ) : myShare ? (
+            <span className="break-words text-owe">You owe {people.first(paidBy)} <b>{formatINR(myShare)}</b> for this bill</span>
+          ) : 'You’re not in this split.')}
+        </div>
         <Button type="submit" form="expense-form" size="lg" full loading={busy} disabled={Boolean(problem)}>
           {editing ? 'Save changes' : 'Save expense'}
         </Button>
@@ -420,7 +421,7 @@ function ExpenseForm({ group, existing, payment }) {
           onChange={setSplitType}
         />
         <p className="mt-3 text-[15px] leading-snug text-ink-2">
-          {splitType === 'equal' && 'Everyone ticked pays the same. If it does not divide evenly, the extra paise go to one person.'}
+          {splitType === 'equal' && 'Select who shared this expense. If there are leftover paise, some shares will be one paisa higher.'}
           {splitType === 'exact' && (amount ? `Type what each person owes. It has to add up to ${formatINR(amount)}.` : 'Type what each person owes.')}
           {splitType === 'shares' && 'Someone with 2 shares pays twice as much as someone with 1. Useful for rent by room size.'}
         </p>
