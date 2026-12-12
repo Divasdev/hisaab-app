@@ -25,17 +25,28 @@ export function ExpensesTab({ groupId, expenses, payments, people, meId }) {
 
   // Search looks at what a person remembers: what it was for, the category, who paid, or the amount.
   const q = query.trim().toLowerCase();
+  const amountQuery = q.replace(/^₹\s*/, '').replaceAll(',', '');
+  const isAmount = /^\d+(\.\d{0,2})?$/.test(amountQuery);
+  const matchesAmount = (paise) => {
+    const rupees = paise / 100;
+    const value = amountQuery.includes('.') ? rupees.toFixed(2) : String(rupees);
+    return value.includes(amountQuery);
+  };
   const items = !q
     ? all
     : all.filter((item) => {
-        const text =
-          item.type === 'expense'
-            ? `${item.e.description} ${categoryById(item.e.category).label} ${people.name(item.e.paid_by)} ${item.e.amount_paise / 100}`
-            : `payment paid ${people.name(item.p.from_member_id)} ${people.name(item.p.to_member_id)} ${item.p.amount_paise / 100}`;
-        return text.toLowerCase().includes(q);
+        const record = item.e || item.p;
+        const text = item.type === 'expense'
+          ? `${record.description} ${categoryById(record.category).label} ${people.name(record.paid_by)}`
+          : `payment paid ${people.name(record.from_member_id)} ${people.name(record.to_member_id)}`;
+        if (`${text} ${record.amount_paise / 100}`.toLowerCase().includes(q)) return true;
+        if (!isAmount) return false;
+        if (matchesAmount(record.amount_paise)) return true;
+        const effect = item.e && myEffect(item.e, meId);
+        return Boolean(effect?.paise && matchesAmount(effect.paise));
       });
   // A short list is quicker to read than to search, so the box appears once the list is long.
-  const searchable = all.length >= 6;
+  const searchable = all.length >= 6 || Boolean(query);
 
   if (!all.length) {
     return (
@@ -61,7 +72,7 @@ export function ExpensesTab({ groupId, expenses, payments, people, meId }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search expenses"
+            placeholder="Search by name, item or amount"
             aria-label="Search expenses in this group"
             enterKeyHint="search"
             className={cn(inputClass, 'pl-11 [&::-webkit-search-cancel-button]:hidden', query && 'pr-12')}
@@ -81,7 +92,7 @@ export function ExpensesTab({ groupId, expenses, payments, people, meId }) {
       {q && !items.length && (
         <div className="pt-8 pb-2">
           <p className="text-[17px] leading-6 font-semibold">Nothing matches “{query.trim()}”</p>
-          <p className="mt-1 text-[15px] text-ink-2">Try the name of the thing, a person, or a category like Food.</p>
+          <p className="mt-1 text-[15px] text-ink-2">Try a payer, category, bill total or your share.</p>
           <Button variant="secondary" size="sm" className="mt-4" onClick={() => setQuery('')}>
             Clear search
           </Button>
