@@ -4,7 +4,7 @@ from sqlmodel import SQLModel,Field
 
 #this is shared field
 class UserBase(SQLModel):
-   name: str=Field(min_length=1,max_length=30,index=True)
+   name: str=Field(min_length=1,max_length=40,index=True)
    email:EmailStr=Field(unique=True,index=True)
    upi_id:str | None=None
    
@@ -29,7 +29,13 @@ class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserOut
+    
+#this is reponse model to update profile set or clear my UPI ID 
+class UserUpdate(SQLModel):
+   name:str | None=None
+   upi_id:str | None=None
    
+
    
    
    
