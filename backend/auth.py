@@ -1,4 +1,5 @@
 import os 
+import re
 from dotenv import load_dotenv
 from datetime import datetime,timedelta,timezone
 import jwt
@@ -158,8 +159,9 @@ def me(current_user:CurrentUser):
 def update_profile(
    user_in:UserUpdate,
    session:SessionDep,
-   current_user=CurrentUser
+   current_user:CurrentUser
 ):
+   
    changes=user_in.model_dump(exclude_unset=True)
    
    if "name" in changes:
@@ -192,17 +194,17 @@ def update_profile(
          
          if not re.fullmatch(r"^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63}$",upi_id):
             raise HTTPException(
-               status_code==status.HTTP_422_UNPROCESSABLE_CONTENT,
+               status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                detail="Invalid UPI ID"
             )
          
          current_user.upi_id=upi_id
          
-         session.add(current_user)
-         session.commit()
-         session.refresh(current_user)
+   session.add(current_user)
+   session.commit()
+   session.refresh(current_user)
          
-         return current_user
+   return current_user
    
 
    

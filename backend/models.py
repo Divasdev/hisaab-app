@@ -30,7 +30,7 @@ class TokenOut(BaseModel):
     token_type: str = "bearer"
     user: UserOut
     
-#this is request model/sqcema to update profile set or clear my UPI ID 
+#this is request model/schema to update profile set or clear my UPI ID 
 class UserUpdate(SQLModel):
    name:str | None=None
    upi_id:str | None=None
