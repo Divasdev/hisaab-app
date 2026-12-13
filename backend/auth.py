@@ -10,7 +10,7 @@ from fastapi import HTTPException,status,APIRouter
 from sqlmodel import select
 
 from database import SessionDep,engine
-from models import User,UserLogin,UserOut,UserSignUp,TokenOut
+from models import User,UserLogin,UserOut,UserSignUp,TokenOut,UserUpdate
 
 
 router=APIRouter(
@@ -154,5 +154,55 @@ def me(current_user:CurrentUser):
 
       
       
+@users_router.patch("/me",response_model=UserOut)
+def update_profile(
+   user_in:UserUpdate,
+   session:SessionDep,
+   current_user=CurrentUser
+):
+   changes=user_in.model_dump(exclude_unset=True)
    
+   if "name" in changes:
+      if changes["name"] is None:
+         raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Name cannot be null"
+         )
+         
+      name= changes["name"].strip()
+      
+      if not name or len(name)>40:
+         raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Name must be between 1 and 40 Characters"
+         )
+      
+      current_user.name=name
+      
+      
+   if "upi_id" in changes:
+      upi_id=changes["upi_id"]
+      
+      if upi_id is None or upi_id.strip()=="":
+         current_user.upi_id=None 
+         
+      else:
+         upi_id=upi_id.strip()
+         
+         
+         if not re.fullmatch(r"^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63}$",upi_id):
+            raise HTTPException(
+               status_code==status.HTTP_422_UNPROCESSABLE_CONTENT,
+               detail="Invalid UPI ID"
+            )
+         
+         current_user.upi_id=upi_id
+         
+         session.add(current_user)
+         session.commit()
+         session.refresh(current_user)
+         
+         return current_user
+   
+
    
