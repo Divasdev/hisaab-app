@@ -1,6 +1,6 @@
 from pydantic import BaseModel,EmailStr
 from sqlmodel import SQLModel,Field
-
+from datetime import datetime
 
 #this is shared field
 class UserBase(SQLModel):
@@ -35,7 +35,24 @@ class UserUpdate(SQLModel):
    name:str | None=None
    upi_id:str | None=None
    
+   
+#This is group Model
 
+class Group(SQLModel,table=True):
+   id: int | None = Field(default=None, primary_key=True)
+   name : str = Field(min_length=1,max_length=40)
+   kind : str 
+   created_by:int = Field(foreign_key="user.id")
+   created_at:datetime = Field(default_factory = datetime.now)
+
+   invite_version:int # To validate/invalidate the links generated in different app versions 
+   invite_expires_at: datetime = Field(default_factory = datetime.now,nullable=True)
+
+   
+   
+   
+   
+   
    
    
    
