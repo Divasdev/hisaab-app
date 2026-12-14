@@ -1,6 +1,6 @@
 from pydantic import BaseModel,EmailStr
 from sqlmodel import SQLModel,Field
-from datetime import datetime
+from datetime import datetime,timezone
 
 #this is shared field
 class UserBase(SQLModel):
@@ -43,11 +43,10 @@ class Group(SQLModel,table=True):
    name : str = Field(min_length=1,max_length=40)
    kind : str 
    created_by:int = Field(foreign_key="user.id")
-   created_at:datetime = Field(default_factory = datetime.now)
+   created_at:datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-   invite_version:int # To validate/invalidate the links generated in different app versions 
-   invite_expires_at: datetime = Field(default_factory = datetime.now,nullable=True)
-
+   invite_version:int = Field(default=1)#  bumped on "reset link"; tokens with an older version stop working.
+   invite_expires_at : datetime | None = None
    
    
    
