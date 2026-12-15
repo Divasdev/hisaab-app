@@ -9,7 +9,7 @@ database_url: str = f"sqlite:///{APP_DIR / 'database.db'}"
 if database_url.startswith("sqlite"):
    connect_args={"check_same_thread" : False}
 else:
-   connect_args={"check_same_thread" : None}
+   connect_args={}
    
    
 engine=create_engine(
@@ -32,11 +32,12 @@ SessionDep=Annotated[Session,Depends(get_session)]
 def create_db():
    SQLModel.metadata.create_all(engine)
    
-@event.listens_for(engine, "connect")
-def enable_foreign_keys(dbapi_connection, connection_record):
-
-    cursor = dbapi_connection.cursor()
-
-    cursor.execute("PRAGMA foreign_keys=ON")
-
-    cursor.close()
+# SQLite turns foreign keys off by default; Postgres has them on and has no PRAGMA.
+if database_url.startswith("sqlite"):
+   @event.listens_for(engine, "connect")
+   def enable_foreign_keys(dbapi_connection, connection_record):
+      cursor = dbapi_connection.cursor()
+      cursor.execute("PRAGMA foreign_keys=ON")
+      cursor.close()
+    
+    

@@ -105,6 +105,6 @@ class Activity(SQLModel,table=True):
       Index(
          "ix_activity_group_created",
          "group_id",
-         text("created_at_DESC")
+         text("created_at DESC")
       ),
    )
