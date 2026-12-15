@@ -1,7 +1,7 @@
 from pydantic import BaseModel,EmailStr
 from sqlmodel import SQLModel,Field
 from datetime import datetime,timezone
-from sqlalchemy import CheckConstraint,Index,text
+from sqlalchemy import CheckConstraint,Index,text, Column, JSON
 
 #this is shared field
 class UserBase(SQLModel):
@@ -86,3 +86,25 @@ class Member(SQLModel,table=True):
 )
    
    
+class Activity(SQLModel,table=True):
+   __tablename__="activity"
+   
+   id : int | None = Field(default=None,primary_key=True)
+   group_id : int = Field(foreign_key="groups.id")
+   actor_id : int = Field(foreign_key="user.id",index=True)
+   type: str = Field(max_length=30)
+   
+   data : dict = Field(
+      default_factory=dict,
+      sa_column=Column(JSON, nullable=False)
+   )
+   
+   created_at:datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+   
+   __table_args__=(
+      Index(
+         "ix_activity_group_created",
+         "group_id",
+         text("created_at_DESC")
+      ),
+   )
