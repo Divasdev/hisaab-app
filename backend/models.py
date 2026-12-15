@@ -1,7 +1,7 @@
 from pydantic import BaseModel,EmailStr
 from sqlmodel import SQLModel,Field
 from datetime import datetime,timezone
-from sqlalchemy import CheckConstraint
+from sqlalchemy import CheckConstraint,Index,text
 
 #this is shared field
 class UserBase(SQLModel):
@@ -40,7 +40,7 @@ class UserUpdate(SQLModel):
 #This is group Model
 
 class Group(SQLModel,table=True):
-   __tablename__="group"   
+   __tablename__="groups"   
    id: int | None = Field(default=None, primary_key=True)
    name : str = Field(min_length=1,max_length=40)
    kind : str 
@@ -54,42 +54,35 @@ class Group(SQLModel,table=True):
     CheckConstraint("kind IN ('hostel', 'flat', 'trip', 'other')"),
 )
    
-   
-class Member(SQLModel):
+#Member is called an association model.
+class Member(SQLModel,table=True):
+   __tablename__ = "members"
    id : int | None = Field(default=None,primary_key=True)
-   group_id : int = Field(foreign_key="group.id")
-   user_id : int=Field(foreign_key="user.id")
+   group_id : int = Field(foreign_key="groups.id",index= True)
+   user_id : int | None = Field(foreign_key="user.id",default = None , index= True)
+   
    name : str = Field(min_length=1,max_length=40)
-   role : str = Field(default="member")
-   invite_email : str | None=None 
-   added_by : int = Field( foreign_key="user.id")
-   added_at : Field(default_factory=lambda: datetime.now(timezone.utc))
+   role : str = Field(default="member" )
+   
+   invite_email : str | None=Field(default=None,max_length=254)
+   added_by : int = Field( foreign_key="user.id",index= True)
+   added_at : datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
    joined_at : datetime | None=None
    removed_at : datetime | None=None 
    
-   
-   
-   
-   
 
-   
-   
-   
-   
-   
-   
-  
-  
-
-   
-
-   
-
-
-
-
-   
-   
-
+   __table_args__=(
+   CheckConstraint(
+      "role IN ('admin','member')",
+      name="check_valid_role"
+   ),
+   Index(
+      "unique_user_group_id",
+      "group_id",
+      "user_id",
+      unique = True,
+      sqlite_where=text("user_id IS NOT NULL")
+   )
+)
    
    
