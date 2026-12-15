@@ -68,6 +68,9 @@ class Member(SQLModel):
    removed_at : datetime | None=None 
    
    
+   
+   
+   
 
    
    
