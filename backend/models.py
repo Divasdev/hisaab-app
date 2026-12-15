@@ -1,6 +1,7 @@
 from pydantic import BaseModel,EmailStr
 from sqlmodel import SQLModel,Field
 from datetime import datetime,timezone
+from sqlalchemy import CheckConstraint
 
 #this is shared field
 class UserBase(SQLModel):
@@ -39,18 +40,35 @@ class UserUpdate(SQLModel):
 #This is group Model
 
 class Group(SQLModel,table=True):
+   __tablename__="group"   
    id: int | None = Field(default=None, primary_key=True)
    name : str = Field(min_length=1,max_length=40)
    kind : str 
-   created_by:int = Field(foreign_key="user.id")
+   created_by:int = Field(foreign_key="user.id",index=True)
    created_at:datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
    invite_version:int = Field(default=1)#  bumped on "reset link"; tokens with an older version stop working.
    invite_expires_at : datetime | None = None
    
+   __table_args__ = (
+    CheckConstraint("kind IN ('hostel', 'flat', 'trip', 'other')"),
+)
    
    
+class Member(SQLModel):
+   id : int | None = Field(default=None,primary_key=True)
+   group_id : int = Field(foreign_key="group.id")
+   user_id : int=Field(foreign_key="user.id")
+   name : str = Field(min_length=1,max_length=40)
+   role : str = Field(default="member")
+   invite_email : str | None=None 
+   added_by : int = Field( foreign_key="user.id")
+   added_at : Field(default_factory=lambda: datetime.now(timezone.utc))
+   joined_at : datetime | None=None
+   removed_at : datetime | None=None 
    
+   
+
    
    
    
