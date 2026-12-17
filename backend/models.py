@@ -2,6 +2,7 @@ from pydantic import BaseModel,EmailStr
 from sqlmodel import SQLModel,Field
 from datetime import datetime,timezone
 from sqlalchemy import CheckConstraint,Index,text, Column, JSON
+from typing import Literal
 
 #this is shared field
 class UserBase(SQLModel):
@@ -108,3 +109,28 @@ class Activity(SQLModel,table=True):
          text("created_at DESC")
       ),
    )
+   
+   
+   
+   # this are the  request schemas 
+   
+class MemberCreate(SQLModel):
+   name:str =Field(min_length=1,max_length=40)
+   email : EmailStr | None=None
+      
+      
+class GroupCreate(SQLModel):
+   name:str =Field(min_length=1,max_length=40)
+   kind : Literal['hostel', 'flat', 'trip', 'other']
+   members : list[MemberCreate] = Field(default_factory = list)
+   
+   
+   #this is response schema 
+   
+class GroupOut(SQLModel):
+   id : int 
+   name : str 
+   kind : str 
+   
+   
+      
