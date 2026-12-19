@@ -36,7 +36,7 @@ def create_group(group_in:GroupCreate, session : SessionDep ,current_user: Curre
    member=Member(
       group_id=group.id,
       user_id=current_user.id,
-      
+   
       
    )
    
