@@ -33,17 +33,100 @@ def create_group(group_in:GroupCreate, session : SessionDep ,current_user: Curre
       created_by = current_user.id
    )
    
-   member=Member(
-      group_id=group.id,
-      user_id=current_user.id,
    
-      
-   )
    
    session.add(group)
    session.flush()
    
-   print(group.id)
+   member=Member(
+      group_id=group.id,
+      user_id=current_user.id,
+      name=current_user.name,
+      role="admin",
+      added_by=current_user.id,
+      joined_at= datetime.now(timezone.utc)   
+   )
+   
+   session.add(member)
+   
+   #the typed people
+   created_members=[]
+   seen_emails=set()
+   for people in group_in.members:
+      
+      name=people.name.strip()
+      
+      if not name:
+         raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Type their name."
+         )
+         
+      email=people.email.strip().lower() if people.email else None
+      
+       # 3. Skip the current user
+      if email==current_user.email.lower():
+         continue 
+      
+      if email:
+         if email in seen_emails:
+            raise HTTPException(
+               status_code=status.HTTP_409_CONFLICT,
+               detail="Someone with this email is already in the group."
+            )
+            
+         seen_emails.add(email)
+         
+      member=Member(
+         group_id=group.id,
+         name=name,
+         invite_email=email,
+         added_by=current_user.id
+      )
+      
+      
+      session.add(member)
+      
+      created_members.append(member)
+      
+      
+   if len(created_members) + 1>50:
+      raise HTTPException(
+         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+         detail="A group can have at most 50 people."
+      )
+   session.flush()
+   
+   activity=Activity(
+      group_id=group.id,
+      actor_id=current_user.id,
+      type="group_created",
+      data={"name":group.name}
+   )
+   session.add(activity)
+   
+   for member in created_members:
+      activity=Activity(
+         group_id=group.id,
+         type="member_added",
+         actor_id=current_user.id,
+         data={
+            "member_id": member.id,
+            "name":member.name
+         }
+      )
+      
+      session.add(activity)
+      
+   session.commit()
+   session.refresh(group)
+   return group
+   
+   
+      
+      
+         
+      
    
    
    
