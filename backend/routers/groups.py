@@ -4,7 +4,7 @@ from database import SessionDep
 from auth import CurrentUser
 from models import Group, Member, Activity,GroupCreate,GroupOut,MemberCreate
 from datetime import datetime, timezone
-
+from permissions import require_member,require_admin
 
 router=APIRouter(
    prefix="/api/groups",

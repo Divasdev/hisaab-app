@@ -31,16 +31,36 @@ def require_member(
          status_code=status.HTTP_403_FORBIDDEN,
          detail="You are not a member of this group."
       )
-   
+  
    return group,membership
       
-      
+GroupMember = Annotated[
+   tuple[Group, Member],
+   Depends(require_member)
+]
 
       
+def require_admin(
+   access:GroupMember
+)-> tuple[Group, Member]:
+    group, membership = require_member(
+        group_id, current_user, session
+    )
+    
+    if  membership.role!="admin":
+      
+       raise HTTPException(
+          status_code=status.HTTP_403_FORBIDDEN,
+          detail="Only group admins can do this."
+       )
    
+    return group,membership
    
-   
-   
+# Admin dependency
+GroupAdmin = Annotated[
+    tuple[Group, Member],
+    Depends(require_admin)
+]
       
       
       
