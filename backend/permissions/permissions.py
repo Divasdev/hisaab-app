@@ -1,7 +1,9 @@
+from typing import Annotated
+
 from database import SessionDep
 from sqlmodel import select
 from auth import CurrentUser
-from fastapi import  HTTPException, status
+from fastapi import Depends, HTTPException, status
 from models import Group, Member, Activity,GroupCreate,GroupOut,MemberCreate
 
 def require_member(
