@@ -4,7 +4,7 @@ from auth import CurrentUser
 from fastapi import  HTTPException, status
 from models import Group, Member, Activity,GroupCreate,GroupOut,MemberCreate
 
-def require_admin(
+def require_member(
    group_id:int,
    current_user:CurrentUser,
    session:SessionDep
