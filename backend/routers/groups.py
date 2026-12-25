@@ -11,10 +11,8 @@ router=APIRouter(
    tags=["Groups"]
 )
 
-
-
-
 @router.post("",
+             
              response_model=GroupOut,
              status_code=status.HTTP_201_CREATED,
              )
@@ -121,6 +119,9 @@ def create_group(group_in:GroupCreate, session : SessionDep ,current_user: Curre
    session.commit()
    session.refresh(group)
    return group
+   
+   
+
    
    
       

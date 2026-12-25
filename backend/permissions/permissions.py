@@ -1,0 +1,47 @@
+from database import SessionDep
+from sqlmodel import select
+from auth import CurrentUser
+from fastapi import  HTTPException, status
+from models import Group, Member, Activity,GroupCreate,GroupOut,MemberCreate
+
+def require_admin(
+   group_id:int,
+   current_user:CurrentUser,
+   session:SessionDep
+):
+   
+   group = session.get(Group, group_id)
+   
+   if not  group:
+      raise HTTPException(
+         status_code=status.HTTP_404_NOT_FOUND,
+         detail="This group does not exist."
+      )
+      
+   statement=select(Member).where(
+         Member.group_id==group_id,
+         Member.user_id==current_user.id,
+         Member.removed_at.is_(None)
+   )
+   
+   membership=session.exec(statement).first()
+   
+   if not  membership:
+      raise HTTPException(
+         status_code=status.HTTP_403_FORBIDDEN,
+         detail="You are not a member of this group."
+      )
+   
+   return group,membership
+      
+      
+
+      
+   
+   
+   
+   
+      
+      
+      
+   
