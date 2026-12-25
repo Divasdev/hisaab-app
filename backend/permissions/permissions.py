@@ -45,9 +45,7 @@ GroupMember = Annotated[
 def require_admin(
    access:GroupMember
 )-> tuple[Group, Member]:
-    group, membership = require_member(
-        group_id, current_user, session
-    )
+    group, membership = access
     
     if  membership.role!="admin":
       
