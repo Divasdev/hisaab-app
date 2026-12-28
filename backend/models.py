@@ -122,7 +122,7 @@ class MemberOut(SQLModel):
    id: int 
    name : str 
    joined : bool
-   email:EmailStr | None
+   email : EmailStr | None = None 
    
    
 class GroupCreate(SQLModel):

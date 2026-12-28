@@ -2,9 +2,10 @@ from fastapi import APIRouter, HTTPException, status
 from sqlmodel import select
 from database import SessionDep
 from auth import CurrentUser
-from models import Group, Member, Activity,GroupCreate,GroupOut,MemberCreate,MemberOut
+from models import Group, Member, Activity,GroupCreate,GroupOut,MemberCreate,MemberOut,User
 from datetime import datetime, timezone
 from permissions.permissions import GroupMember, GroupAdmin
+from sqlalchemy import func,or_
 
 router=APIRouter(
    prefix="/api/groups",
@@ -130,38 +131,77 @@ def create_group(group_in:GroupCreate, session : SessionDep ,current_user: Curre
    )
 
 def add_guest(
-   guest_in:MemberCreate,
+   member_in:MemberCreate,
    session:SessionDep,
    current_user:CurrentUser,
-   group_member=GroupMember
+   group_member:GroupMember
 ):
+   group,_=group_member
    
-   name=guest_in.name.strip()
+   name=member_in.name.strip()
+   
    if not name:
       raise HTTPException(
          status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-         detail="Give the member a name."
+         detail="Type their name. "
       )
    
-   email=guest_in.email.strip().lower()
+   email=member_in.email.strip().lower() if member_in.email else None
    
-   if email==current_user.email:
+   active=(
+      Member.group_id == group.id,
+      Member.removed_at.is_(None)
+   )
+   if email:
+      
+      if email==current_user.email.lower():
+         raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="That is your own email. You are already in the group. "
+         )
+    # Check registered members and guests
+       
+      duplicate=(
+         select(Member.id)
+         .outerjoin(User,Member.user_id == User.id)
+         .where(
+            *active,
+            or_(
+               func.lower(Member.invite_email) == email,
+               func.lower(User.email) == email,
+            )
+         )
+         .limit(1)
+   )
+   
+      if session.exec(duplicate).first() is not None:
+         raise HTTPException(
+            status_code= status.HTTP_409_CONFLICT,
+            detail="Someone with this email is already in the group. "
+      )
+   # 5. Check group capacity
+   count= select(func.count()).select_from(Member).where(*active)
+   
+   if session.exec(count).one() >= 50:
       raise HTTPException(
-         status_code=status.HTTP_409_CONFLICT,
-         detail="Email conflict"
+         status_code= status.HTTP_422_UNPROCESSABLE_CONTENT,
+         detail="A group can have at most 50 people. "
+         
       )
       
-   guest = Member(
-      group_id=Group.id,
+   member = Member(
+      group_id=group.id,
       name=name,
       invite_email=email,
       added_by=current_user.id
    )
-   session.add(guest)
+   
+   
+   session.add(member)
    session.flush()
    
    
-   guest_activity=Activity(
+   member_activity=Activity(
          group_id=group.id,
          type="member_added",
          actor_id=current_user.id,
@@ -171,12 +211,24 @@ def add_guest(
          }
       )
       
-   session.add(activity)
+   session.add(member_activity)
+   
+   
+   result=MemberOut(
+      id=member.id,
+      name=member.name,
+      joined=member.user_id is not None,
+      invite_email=member.invite_email
+   )
    
    session.commit()
-   session.refresh(member)
    
-   return member
+   return result
+
+
+
+
+
    
    
    
