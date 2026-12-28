@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, status
 from sqlmodel import select
 from database import SessionDep
 from auth import CurrentUser
-from models import Group, Member, Activity,GroupCreate,GroupOut,MemberCreate,MemberOut,User
+from models import Group, Member, Activity,GroupCreate,GroupOut,MemberCreate,MemberOut,User,MemberUpdate
 from datetime import datetime, timezone
 from permissions.permissions import GroupMember, GroupAdmin
 from sqlalchemy import func,or_
@@ -229,7 +229,204 @@ def add_guest(
 
 
 
-   
+@router.patch(
+    "/{group_id}/members/{member_id}",
+    response_model=MemberOut,
+    status_code=status.HTTP_200_OK
+)
+def update_member(
+    member_id: int,
+    member_in: MemberUpdate,
+    access: GroupMember,
+    session: SessionDep,
+    current_user: CurrentUser,
+):
+    # 1. Get the group and caller's membership
+    group, caller = access
+
+    active = (
+        Member.group_id == group.id,
+        Member.removed_at.is_(None)
+    )
+
+    # 2. Find the member being edited
+    target = session.exec(
+        select(Member).where(
+            *active,
+            Member.id == member_id
+        )
+    ).first()
+
+    if target is None:
+        raise HTTPException(
+            status_code=404,
+            detail="That person is not in this group."
+        )
+
+    # 3. Extract only the supplied fields
+    changes = member_in.model_dump(exclude_unset=True)
+
+    if not changes:
+        raise HTTPException(
+            status_code=422,
+            detail="Provide a name, email or role."
+        )
+
+    # =========================================
+    # CASE 1 — CHANGE MEMBER ROLE
+    # =========================================
+
+    if "role" in changes:
+
+        # Reject mixed operations
+        if len(changes) != 1:
+            raise HTTPException(
+                status_code=422,
+                detail="Change the role separately."
+            )
+
+        # Only admins can change roles
+        if caller.role != "admin":
+            raise HTTPException(
+                status_code=403,
+                detail="Only group admins can do this."
+            )
+
+        role = changes["role"]
+
+        if role is None:
+            raise HTTPException(
+                status_code=422,
+                detail="Unknown role."
+            )
+
+        # Guests cannot become admins
+        if target.user_id is None:
+            raise HTTPException(
+                status_code=409,
+                detail="Only people who have joined Hisaab Karo can be admins."
+            )
+
+        # Prevent demotion of the last admin
+        if target.role == "admin" and role == "member":
+
+            other_admin = select(Member.id).where(
+                *active,
+                Member.role == "admin",
+                Member.user_id.is_not(None),
+                Member.id != target.id
+            ).limit(1)
+
+            if session.exec(other_admin).first() is None:
+                raise HTTPException(
+                    status_code=409,
+                    detail="A group needs at least one admin."
+                )
+
+        # Update and log only if the role changed
+        if role != target.role:
+
+            target.role = role
+
+            session.add(
+                Activity(
+                    group_id=group.id,
+                    actor_id=current_user.id,
+                    type="role_changed",
+                    data={
+                        "member_id": target.id,
+                        "role": role
+                    }
+                )
+            )
+
+    # =========================================
+    # CASE 2 — EDIT GUEST NAME OR EMAIL
+    # =========================================
+
+    else:
+
+        # Joined members manage their own profiles
+        if target.user_id is not None:
+            raise HTTPException(
+                status_code=409,
+                detail="They have joined, so they choose their own name."
+            )
+
+        # Update email
+        if "email" in changes:
+
+            email = changes["email"]
+
+            if email is not None:
+
+                email = email.strip().lower()
+
+                # Check duplicate emails, excluding the target
+                duplicate = (
+                    select(Member.id)
+                    .outerjoin(User, Member.user_id == User.id)
+                    .where(
+                        *active,
+                        Member.id != target.id,
+                        or_(
+                            func.lower(Member.invite_email) == email,
+                            func.lower(User.email) == email
+                        )
+                    )
+                    .limit(1)
+                )
+
+                if session.exec(duplicate).first() is not None:
+                    raise HTTPException(
+                        status_code=409,
+                        detail="Someone with this email is already in the group."
+                    )
+
+            target.invite_email = email
+
+        # Update name
+        if "name" in changes:
+
+            name = (changes["name"] or "").strip()
+
+            if not name:
+                raise HTTPException(
+                    status_code=422,
+                    detail="Type their name."
+                )
+
+            if name != target.name:
+
+                session.add(
+                    Activity(
+                        group_id=group.id,
+                        actor_id=current_user.id,
+                        type="member_renamed",
+                        data={
+                            "member_id": target.id,
+                            "from": target.name,
+                            "to": name
+                        }
+                    )
+                )
+
+                target.name = name
+
+    # =========================================
+    # RETURN UPDATED MEMBER
+    # =========================================
+
+    result = MemberOut(
+        id=target.id,
+        name=target.name,
+        joined=target.user_id is not None,
+        invite_email=target.invite_email
+    )
+
+    session.commit()
+
+    return result
    
    
    

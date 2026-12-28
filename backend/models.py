@@ -138,5 +138,16 @@ class GroupOut(SQLModel):
    name : str 
    kind : str 
    
+   # this is schema for updating member details 
+   
+class MemberUpdate(SQLModel):
+    name: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=40
+    )
+    email: EmailStr | None = None
+    role: Literal["admin", "member"] | None = None
+   
    
       
