@@ -118,7 +118,13 @@ class MemberCreate(SQLModel):
    name:str =Field(min_length=1,max_length=40)
    email : EmailStr | None=None
       
-      
+class MemberOut(SQLModel):
+   id: int 
+   name : str 
+   joined : bool
+   email:EmailStr | None
+   
+   
 class GroupCreate(SQLModel):
    name:str =Field(min_length=1,max_length=40)
    kind : Literal['hostel', 'flat', 'trip', 'other']

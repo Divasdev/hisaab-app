@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, status
 from sqlmodel import select
 from database import SessionDep
 from auth import CurrentUser
-from models import Group, Member, Activity,GroupCreate,GroupOut,MemberCreate
+from models import Group, Member, Activity,GroupCreate,GroupOut,MemberCreate,MemberOut
 from datetime import datetime, timezone
 from permissions.permissions import GroupMember, GroupAdmin
 
@@ -121,7 +121,65 @@ def create_group(group_in:GroupCreate, session : SessionDep ,current_user: Curre
    return group
    
    
+#This is the route to add guest/add person button in frontend 
 
+@router.post(
+      "/{group_id}/members",
+      response_model=MemberOut,
+      status_code=status.HTTP_201_CREATED
+   )
+
+def add_guest(
+   guest_in:MemberCreate,
+   session:SessionDep,
+   current_user:CurrentUser,
+   group_member=GroupMember
+):
+   
+   name=guest_in.name.strip()
+   if not name:
+      raise HTTPException(
+         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+         detail="Give the member a name."
+      )
+   
+   email=guest_in.email.strip().lower()
+   
+   if email==current_user.email:
+      raise HTTPException(
+         status_code=status.HTTP_409_CONFLICT,
+         detail="Email conflict"
+      )
+      
+   guest = Member(
+      group_id=Group.id,
+      name=name,
+      invite_email=email,
+      added_by=current_user.id
+   )
+   session.add(guest)
+   session.flush()
+   
+   
+   guest_activity=Activity(
+         group_id=group.id,
+         type="member_added",
+         actor_id=current_user.id,
+         data={
+            "member_id": member.id,
+            "name":member.name
+         }
+      )
+      
+   session.add(activity)
+   
+   session.commit()
+   session.refresh(member)
+   
+   return member
+   
+   
+   
    
    
       
