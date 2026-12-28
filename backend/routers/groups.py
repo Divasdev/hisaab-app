@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, status
 from sqlmodel import select
 from database import SessionDep
 from auth import CurrentUser
-from models import Group, Member, Activity,GroupCreate,GroupOut,MemberCreate,MemberOut,User,MemberUpdate
+from models import Group, Member, Activity,GroupCreate,GroupOut,MemberCreate,MemberOut,User,MemberUpdate,GroupUpdate
 from datetime import datetime, timezone
 from permissions.permissions import GroupMember, GroupAdmin
 from sqlalchemy import func,or_
@@ -428,7 +428,81 @@ def update_member(
 
     return result
    
-   
+  
+  
+@router.patch(
+    "/{group_id}",
+    response_model=GroupOut,
+    status_code=status.HTTP_200_OK
+)
+def update_group(
+    group_in: GroupUpdate,
+    access: GroupAdmin,
+    session: SessionDep,
+):
+    # 1. Get the authorized group and admin
+    group, admin = access
+
+    # 2. Extract supplied fields
+    changes = group_in.model_dump(exclude_unset=True)
+
+    if not changes:
+        raise HTTPException(
+            status_code=422,
+            detail="Provide a name or kind."
+        )
+
+    # 3. Validate the group kind
+    kind = changes.get("kind", group.kind)
+
+    if kind is None:
+        raise HTTPException(
+            status_code=422,
+            detail="Pick what kind of group this is."
+        )
+
+    # 4. Update the group name
+    if "name" in changes:
+
+        name = (changes["name"] or "").strip()
+
+        if not name:
+            raise HTTPException(
+                status_code=422,
+                detail="Give the group a name."
+            )
+
+        if len(name) > 40:
+            raise HTTPException(
+                status_code=422,
+                detail="Keep the name under 40 characters."
+            )
+
+        # 5. Log activity only when the name changes
+        if name != group.name:
+
+            session.add(
+                Activity(
+                    group_id=group.id,
+                    actor_id=admin.user_id,
+                    type="group_renamed",
+                    data={
+                        "from": group.name,
+                        "to": name
+                    }
+                )
+            )
+
+            group.name = name
+
+    # 6. Update kind
+    group.kind = kind
+
+    # 7. Save everything
+    session.commit()
+    session.refresh(group)
+
+    return group
    
    
       

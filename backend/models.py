@@ -149,5 +149,6 @@ class MemberUpdate(SQLModel):
     email: EmailStr | None = None
     role: Literal["admin", "member"] | None = None
    
-   
-      
+class GroupUpdate(SQLModel):
+    name: str | None = None
+    kind: Literal["hostel", "flat", "trip", "other"] | None = None
