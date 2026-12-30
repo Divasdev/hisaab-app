@@ -152,3 +152,34 @@ class MemberUpdate(SQLModel):
 class GroupUpdate(SQLModel):
     name: str | None = None
     kind: Literal["hostel", "flat", "trip", "other"] | None = None
+    
+   
+   
+   
+   
+ 
+class Expense(SQLModel,table=True):
+   
+#    {
+#   "id": 21,
+#   "group_id": 1,
+#   "description": "Dinner at Saravana Bhavan",
+#   "amount_paise": 120000,
+#   "paid_by": 1,
+#   "split_type": "equal",
+#   "category": "food",
+#   "date": "2026-11-05",
+#   "note": "",
+#   "created_by": 1,
+#   "created_at": "2026-11-05T15:02:11Z",
+#   "updated_at": "2026-11-05T15:02:11Z",
+#   "splits": [
+#     { "member_id": 1, "amount_paise": 30000, "shares": null },
+#     { "member_id": 2, "amount_paise": 30000, "shares": null },
+#     { "member_id": 3, "amount_paise": 30000, "shares": null },
+#     { "member_id": 4, "amount_paise": 30000, "shares": null },
+#]
+   id : int 
+   group_id : int 
+   description : str | Field(default=None,min_length=10,max_length=50)
+   
