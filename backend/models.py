@@ -1,6 +1,6 @@
 from pydantic import BaseModel,EmailStr
 from sqlmodel import SQLModel,Field
-from datetime import datetime,timezone
+from datetime import datetime,timezone,date
 from sqlalchemy import CheckConstraint,Index,text, Column, JSON
 from typing import Literal
 
@@ -157,29 +157,75 @@ class GroupUpdate(SQLModel):
    
    
    
- 
+ #This is expense database table ,it records who paid the bill
 class Expense(SQLModel,table=True):
+   __tablename__="expenses"
+    
+   id: int | None = Field(default=None, primary_key=True)
+   group_id : int = Field(foreign_key="groups.id")
+   description: str = Field(min_length=1, max_length=60)
+   amount_paise: int = Field(gt=0, le=100000000)
+   paid_by : int = Field(foreign_key="members.id", index=True )
+   split_type: str = Field(max_length=10)
+   category : str
+   date : date 
+   note: str = Field(default="", max_length=200)
+   created_by : int =Field(foreign_key="user.id", index= True)
+   created_at : datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+   updated_at : datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+   deleted_at : datetime | None = Field(default=None)
+
+   __table_args__=(
+      CheckConstraint(
+      "amount_paise > 0 AND amount_paise <= 100000000 " ,
+      name="check_expense_amount"
+   ),
    
-#    {
-#   "id": 21,
-#   "group_id": 1,
-#   "description": "Dinner at Saravana Bhavan",
-#   "amount_paise": 120000,
-#   "paid_by": 1,
-#   "split_type": "equal",
-#   "category": "food",
-#   "date": "2026-11-05",
-#   "note": "",
-#   "created_by": 1,
-#   "created_at": "2026-11-05T15:02:11Z",
-#   "updated_at": "2026-11-05T15:02:11Z",
-#   "splits": [
-#     { "member_id": 1, "amount_paise": 30000, "shares": null },
-#     { "member_id": 2, "amount_paise": 30000, "shares": null },
-#     { "member_id": 3, "amount_paise": 30000, "shares": null },
-#     { "member_id": 4, "amount_paise": 30000, "shares": null },
-#]
-   id : int 
-   group_id : int 
-   description : str | Field(default=None,min_length=10,max_length=50)
+      CheckConstraint(
+        "split_type IN ('equal', 'exact', 'shares')",
+        name="check_split_type"
+   ),
+      CheckConstraint(
+        "category IN ('food', 'groceries', 'rent', 'bills', "
+        "'travel', 'stay', 'household', 'fun', 'other')",
+        name="check_expense_category"
+    ),
+    
+      Index(
+        "ix_expense_group_date",
+        "group_id",
+        text("date DESC"),
+        text("created_at DESC")
+   ),
+   
+)
+#This table records how much each person is responsible for. 
+class ExpenseSplit(SQLModel,table=True):
+   __tablename__ = "expense_splits"
+   
+   expense_id : int = Field(
+      foreign_key="expenses.id",primary_key = True,
+      ondelete= "CASCADE"
+      
+   )
+   
+   member_id : int = Field(
+      foreign_key="members.id",
+      primary_key = True,
+      index = True
+   )
+   
+   amount_paise : int = Field(
+      ge=0
+   )
+   
+   shares : int | None = None
+   
+   __table_args__ = (
+    CheckConstraint(
+        "amount_paise >= 0",
+        name="check_split_amount"
+    ),
+)
+   
    
